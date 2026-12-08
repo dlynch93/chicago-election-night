@@ -59,7 +59,7 @@ def main():
             name, desc = lead_image(title)
             if not name:
                 continue
-            if not re.search(r"chicago|illinois|politician|mayor|congress|activist|business", desc + " " + title, re.I):
+            if not re.search(r"chicago|illinois|politic|alderman|mayor|congress|activist|business|candidate", desc + " " + title, re.I):
                 print("skip %s: %r does not look like the candidate (%s)" % (cid, title, desc))
                 continue
             info = commons_info(name)
@@ -73,8 +73,12 @@ def main():
             continue
         req = urllib.request.Request(got["thumb"], headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=60) as r:
-            (IMG / (cid + ".jpg")).write_bytes(r.read())
-        photos[cid] = {"file": "img/%s.jpg" % cid, "name": c["name"], "artist": got["artist"], "license": got["license"], "source": got["page"]}
+            body = r.read()
+        ext = "png" if body[:4] == b"\x89PNG" else "jpg"
+        for old in IMG.glob(cid + ".*"):
+            old.unlink()
+        (IMG / ("%s.%s" % (cid, ext))).write_bytes(body)
+        photos[cid] = {"file": "img/%s.%s" % (cid, ext), "name": c["name"], "artist": got["artist"], "license": got["license"], "source": got["page"]}
         print("%s: %s (%s)" % (cid, got["license"], got["artist"]))
     data["photos"] = photos
     DATA.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

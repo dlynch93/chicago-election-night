@@ -1,0 +1,22 @@
+name: Check results sources
+
+# Lists what the Board of Elections' results addresses answer. Run it by hand
+# when the Board posts test results, or if election-night fetching fails.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "Extra addresses to check (space separated, optional)"
+        default: ""
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          URLS: ${{ inputs.urls }}
+        run: python scripts/probe_board.py $URLS

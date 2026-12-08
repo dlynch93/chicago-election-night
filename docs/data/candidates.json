@@ -217,7 +217,7 @@
       "source": "https://commons.wikimedia.org/wiki/File:Sophia_King_speaking_with_voters_after_Chicago_mayoral_election_forum_at_UIC_on_Feb._8,_2023.jpg"
     },
     "giannoulias": {
-      "file": "img/giannoulias.jpg",
+      "file": "img/giannoulias.png",
       "name": "Alexi Giannoulias",
       "artist": "United States Senate Committee on the Judiciary",
       "license": "Public domain",
@@ -250,6 +250,20 @@
       "artist": "Parkridge87",
       "license": "CC BY 4.0",
       "source": "https://commons.wikimedia.org/wiki/File:Cook_County_Board_of_Review_Commissioner_George_Cardenas_(cropped).jpg"
+    },
+    "green": {
+      "file": "img/green.jpg",
+      "name": "Ja'Mal Green",
+      "artist": "Dan Delson",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ja%27Mal_Green_photo_(1).jpg"
+    },
+    "sawyer": {
+      "file": "img/sawyer.png",
+      "name": "Roderick Sawyer",
+      "artist": "CAN TV",
+      "license": "CC BY 3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Roderick_Sawyer_(1)_(cropped).png"
     }
   }
 }

@@ -1,31 +1,255 @@
 {
   "note": "Photos are filled in by scripts/fetch_photos.py from Wikipedia/Wikimedia Commons (free licenses only). Anyone without one gets the Chicago municipal device. 'ballot' is the ballot position, set after the Board's ballot lottery; fill it in so election-night results can be matched even when the Board's file leaves names out.",
   "2023": [
-    {"id": "vallas", "name": "Paul Vallas", "wiki": ["Paul Vallas"]},
-    {"id": "johnson", "name": "Brandon Johnson", "wiki": ["Brandon Johnson"]},
-    {"id": "lightfoot", "name": "Lori Lightfoot", "wiki": ["Lori Lightfoot"]},
-    {"id": "garcia", "name": "Chuy García", "wiki": ["Chuy García"]},
-    {"id": "wilson", "name": "Willie Wilson", "wiki": ["Willie Wilson (businessman)"]},
-    {"id": "green", "name": "Ja'Mal Green", "wiki": ["Ja'Mal Green"]},
-    {"id": "buckner", "name": "Kam Buckner", "wiki": ["Kam Buckner"]},
-    {"id": "king", "name": "Sophia King", "wiki": ["Sophia King"]},
-    {"id": "sawyer", "name": "Roderick Sawyer", "wiki": ["Roderick Sawyer"]}
+    {
+      "id": "vallas",
+      "name": "Paul Vallas",
+      "wiki": [
+        "Paul Vallas"
+      ]
+    },
+    {
+      "id": "johnson",
+      "name": "Brandon Johnson",
+      "wiki": [
+        "Brandon Johnson"
+      ]
+    },
+    {
+      "id": "lightfoot",
+      "name": "Lori Lightfoot",
+      "wiki": [
+        "Lori Lightfoot"
+      ]
+    },
+    {
+      "id": "garcia",
+      "name": "Chuy García",
+      "wiki": [
+        "Chuy García"
+      ]
+    },
+    {
+      "id": "wilson",
+      "name": "Willie Wilson",
+      "wiki": [
+        "Willie Wilson (businessman)"
+      ]
+    },
+    {
+      "id": "green",
+      "name": "Ja'Mal Green",
+      "wiki": [
+        "Ja'Mal Green"
+      ]
+    },
+    {
+      "id": "buckner",
+      "name": "Kam Buckner",
+      "wiki": [
+        "Kam Buckner"
+      ]
+    },
+    {
+      "id": "king",
+      "name": "Sophia King",
+      "wiki": [
+        "Sophia King"
+      ]
+    },
+    {
+      "id": "sawyer",
+      "name": "Roderick Sawyer",
+      "wiki": [
+        "Roderick Sawyer"
+      ]
+    }
   ],
   "2027": [
-    {"id": "johnson", "name": "Brandon Johnson", "wiki": ["Brandon Johnson"], "ballot": null},
-    {"id": "giannoulias", "name": "Alexi Giannoulias", "wiki": ["Alexi Giannoulias"], "ballot": null},
-    {"id": "mendoza", "name": "Susana Mendoza", "wiki": ["Susana Mendoza"], "ballot": null},
-    {"id": "quigley", "name": "Mike Quigley", "wiki": ["Mike Quigley"], "ballot": null},
-    {"id": "pappas", "name": "Maria Pappas", "wiki": ["Maria Pappas"], "ballot": null},
-    {"id": "wilson", "name": "Willie Wilson", "wiki": ["Willie Wilson (businessman)"], "ballot": null},
-    {"id": "cardenas", "name": "George Cardenas", "wiki": ["George Cardenas (politician)", "George Cardenas"], "ballot": null},
-    {"id": "kelly", "name": "John Kelly", "wiki": [], "ballot": null},
-    {"id": "brewer", "name": "Matt Brewer", "wiki": [], "ballot": null},
-    {"id": "holberg", "name": "Joe Holberg", "wiki": [], "ballot": null},
-    {"id": "nee", "name": "Lisa Nee", "wiki": [], "ballot": null},
-    {"id": "quinlan", "name": "Bill Quinlan", "wiki": [], "ballot": null},
-    {"id": "ma", "name": "Zoe Ma", "wiki": [], "ballot": null},
-    {"id": "carter-walters", "name": "Danielle Carter-Walters", "wiki": [], "ballot": null}
+    {
+      "id": "johnson",
+      "name": "Brandon Johnson",
+      "wiki": [
+        "Brandon Johnson"
+      ],
+      "ballot": null
+    },
+    {
+      "id": "giannoulias",
+      "name": "Alexi Giannoulias",
+      "wiki": [
+        "Alexi Giannoulias"
+      ],
+      "ballot": null
+    },
+    {
+      "id": "mendoza",
+      "name": "Susana Mendoza",
+      "wiki": [
+        "Susana Mendoza"
+      ],
+      "ballot": null
+    },
+    {
+      "id": "quigley",
+      "name": "Mike Quigley",
+      "wiki": [
+        "Mike Quigley"
+      ],
+      "ballot": null
+    },
+    {
+      "id": "pappas",
+      "name": "Maria Pappas",
+      "wiki": [
+        "Maria Pappas"
+      ],
+      "ballot": null
+    },
+    {
+      "id": "wilson",
+      "name": "Willie Wilson",
+      "wiki": [
+        "Willie Wilson (businessman)"
+      ],
+      "ballot": null
+    },
+    {
+      "id": "cardenas",
+      "name": "George Cardenas",
+      "wiki": [
+        "George Cardenas (politician)",
+        "George Cardenas"
+      ],
+      "ballot": null
+    },
+    {
+      "id": "kelly",
+      "name": "John Kelly",
+      "wiki": [],
+      "ballot": null
+    },
+    {
+      "id": "brewer",
+      "name": "Matt Brewer",
+      "wiki": [],
+      "ballot": null
+    },
+    {
+      "id": "holberg",
+      "name": "Joe Holberg",
+      "wiki": [],
+      "ballot": null
+    },
+    {
+      "id": "nee",
+      "name": "Lisa Nee",
+      "wiki": [],
+      "ballot": null
+    },
+    {
+      "id": "quinlan",
+      "name": "Bill Quinlan",
+      "wiki": [],
+      "ballot": null
+    },
+    {
+      "id": "ma",
+      "name": "Zoe Ma",
+      "wiki": [],
+      "ballot": null
+    },
+    {
+      "id": "carter-walters",
+      "name": "Danielle Carter-Walters",
+      "wiki": [],
+      "ballot": null
+    }
   ],
-  "photos": {}
+  "photos": {
+    "vallas": {
+      "file": "img/vallas.jpg",
+      "name": "Paul Vallas",
+      "artist": "TDKR Chicago 101",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Paul_Vallas_in_March_2023_(3x4b)_(adjusted1).jpg"
+    },
+    "johnson": {
+      "file": "img/johnson.jpg",
+      "name": "Brandon Johnson",
+      "artist": "Fotografía oficial de la Presidencia de Colombia",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Brandon_Johnson_2024.jpg"
+    },
+    "lightfoot": {
+      "file": "img/lightfoot.jpg",
+      "name": "Lori Lightfoot",
+      "artist": "U.S. Dept. of Housing and Urban Development (HUD) from USA",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Lori_Lightfoot_(52676468649)_(3x4).jpg"
+    },
+    "garcia": {
+      "file": "img/garcia.jpg",
+      "name": "Chuy García",
+      "artist": "United States House of Representatives Office of Photography",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Chuy_Garcia_official_portrait.jpg"
+    },
+    "wilson": {
+      "file": "img/wilson.jpg",
+      "name": "Willie Wilson",
+      "artist": "TDKR Chicago 101",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Willie_Wilson_2026_(cropped).jpg"
+    },
+    "buckner": {
+      "file": "img/buckner.jpg",
+      "name": "Kam Buckner",
+      "artist": "University of Chicago Institute of Politics",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Kam_Buckner_William_Kresse_in_Illinois_Capitol_2025_(cropped).jpg"
+    },
+    "king": {
+      "file": "img/king.jpg",
+      "name": "Sophia King",
+      "artist": "University of Chicago Institute of Politics",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Sophia_King_speaking_with_voters_after_Chicago_mayoral_election_forum_at_UIC_on_Feb._8,_2023.jpg"
+    },
+    "giannoulias": {
+      "file": "img/giannoulias.jpg",
+      "name": "Alexi Giannoulias",
+      "artist": "United States Senate Committee on the Judiciary",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexi_Giannoulias_at_Senate_Judiciary_Committee_hearing_2023.png"
+    },
+    "mendoza": {
+      "file": "img/mendoza.jpg",
+      "name": "Susana Mendoza",
+      "artist": "HJB Photo",
+      "license": "CC BY-SA 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Susana_Mendoza_Blue_Suit.jpg"
+    },
+    "quigley": {
+      "file": "img/quigley.jpg",
+      "name": "Mike Quigley",
+      "artist": "Brendan O'Hara, House Creative Services",
+      "license": "Public domain",
+      "source": "https://commons.wikimedia.org/wiki/File:Mike_Quigley_2023_Portrait.jpg"
+    },
+    "pappas": {
+      "file": "img/pappas.jpg",
+      "name": "Maria Pappas",
+      "artist": "TDKR Chicago 101",
+      "license": "CC0",
+      "source": "https://commons.wikimedia.org/wiki/File:Maria_Pappas_October_2026_(cropped).jpg"
+    },
+    "cardenas": {
+      "file": "img/cardenas.jpg",
+      "name": "George Cardenas",
+      "artist": "Parkridge87",
+      "license": "CC BY 4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Cook_County_Board_of_Review_Commissioner_George_Cardenas_(cropped).jpg"
+    }
+  }
 }

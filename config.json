@@ -1,0 +1,8 @@
+{
+  "summary_url": "https://chicagoelections.gov/ap/summary.txt",
+  "test_summary_url": "https://chicagoelections.gov/results/ap/summary.txt",
+  "precinct_url": "",
+  "contest_match": "MAYOR",
+  "expected_ballots": 600000,
+  "roster_year": "2027"
+}

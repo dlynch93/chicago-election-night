@@ -1,0 +1,76 @@
+name: Election night results
+
+# Start by hand (Actions tab > "Election night results" > Run workflow) at about 6:45 p.m.
+# It checks for new results every minute and publishes docs/results.json,
+# then stops by itself after the number of hours you choose (at most 5.8).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "live = election night, test = the Board's test file, simulate = rehearsal with 2023 results"
+        type: choice
+        options: [live, test, simulate]
+        default: live
+      hours:
+        description: "How many hours to keep running (max 5.8)"
+        default: "5.8"
+      speed:
+        description: "simulate only: replay speed (6 = a 5.5-hour night in under an hour)"
+        default: "6"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: results
+  cancel-in-progress: true
+
+jobs:
+  results:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and publish every minute
+        env:
+          MODE: ${{ inputs.mode }}
+          HOURS: ${{ inputs.hours }}
+          SPEED: ${{ inputs.speed }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          START=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)
+          END=$(( $(date +%s) + $(python -c "print(int(min(float('$HOURS'),5.8)*3600))") ))
+          while [ "$(date +%s)" -lt "$END" ]; do
+            if [ "$MODE" = simulate ]; then
+              python scripts/fetch_results.py --mode simulate --start "$START" --speed "$SPEED" || true
+            else
+              python scripts/fetch_results.py --mode "$MODE" || echo "fetch failed, will retry"
+            fi
+            git add docs/results.json scripts/name-cache.json 2>/dev/null || true
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Results $(TZ=America/Chicago date +%-I:%M%p)"
+              git pull -q --rebase && git push -q || echo "push failed, will retry"
+            fi
+            sleep 60
+          done
+      - name: Mark the feed as finished
+        if: always()
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path("docs/results.json")
+          d = json.loads(p.read_text())
+          if os.environ["MODE"] == "live":
+              d["final_update"] = True  # keep election-night numbers on the page
+          else:
+              d = {"status": "idle", "note": "Rehearsal or test finished; the page is back to replay mode."}
+          p.write_text(json.dumps(d, separators=(",", ":")))
+          PY
+          git add docs/results.json
+          git diff --cached --quiet || (git commit -q -m "Results feed stopped" && git pull -q --rebase && git push -q)

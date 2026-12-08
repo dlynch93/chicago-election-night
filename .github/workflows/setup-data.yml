@@ -1,0 +1,35 @@
+name: Set up map and photos
+
+# Run once by hand (Actions tab > "Set up map and photos" > Run workflow),
+# and again whenever the candidate list in docs/data/candidates.json changes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download current precinct boundaries
+        run: python scripts/build_precincts.py
+      - name: Download candidate photos
+        run: python scripts/fetch_photos.py
+      - name: Check the Board's results files can be reached
+        continue-on-error: true
+        run: |
+          for u in $(python -c "import json;c=json.load(open('config.json'));print(c['summary_url'],c['test_summary_url'])"); do
+            echo "$u -> $(curl -s -o /dev/null -w '%{http_code}' -A 'chicago-election-night-dashboard' "$u")"
+          done
+      - name: Save changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "Update precinct map and candidate photos"
+          git push

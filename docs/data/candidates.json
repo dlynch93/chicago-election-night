@@ -1,0 +1,31 @@
+{
+  "note": "Photos are filled in by scripts/fetch_photos.py from Wikipedia/Wikimedia Commons (free licenses only). Anyone without one gets the Chicago municipal device. 'ballot' is the ballot position, set after the Board's ballot lottery; fill it in so election-night results can be matched even when the Board's file leaves names out.",
+  "2023": [
+    {"id": "vallas", "name": "Paul Vallas", "wiki": ["Paul Vallas"]},
+    {"id": "johnson", "name": "Brandon Johnson", "wiki": ["Brandon Johnson"]},
+    {"id": "lightfoot", "name": "Lori Lightfoot", "wiki": ["Lori Lightfoot"]},
+    {"id": "garcia", "name": "Chuy García", "wiki": ["Chuy García"]},
+    {"id": "wilson", "name": "Willie Wilson", "wiki": ["Willie Wilson (businessman)"]},
+    {"id": "green", "name": "Ja'Mal Green", "wiki": ["Ja'Mal Green"]},
+    {"id": "buckner", "name": "Kam Buckner", "wiki": ["Kam Buckner"]},
+    {"id": "king", "name": "Sophia King", "wiki": ["Sophia King"]},
+    {"id": "sawyer", "name": "Roderick Sawyer", "wiki": ["Roderick Sawyer"]}
+  ],
+  "2027": [
+    {"id": "johnson", "name": "Brandon Johnson", "wiki": ["Brandon Johnson"], "ballot": null},
+    {"id": "giannoulias", "name": "Alexi Giannoulias", "wiki": ["Alexi Giannoulias"], "ballot": null},
+    {"id": "mendoza", "name": "Susana Mendoza", "wiki": ["Susana Mendoza"], "ballot": null},
+    {"id": "quigley", "name": "Mike Quigley", "wiki": ["Mike Quigley"], "ballot": null},
+    {"id": "pappas", "name": "Maria Pappas", "wiki": ["Maria Pappas"], "ballot": null},
+    {"id": "wilson", "name": "Willie Wilson", "wiki": ["Willie Wilson (businessman)"], "ballot": null},
+    {"id": "cardenas", "name": "George Cardenas", "wiki": ["George Cardenas (politician)", "George Cardenas"], "ballot": null},
+    {"id": "kelly", "name": "John Kelly", "wiki": [], "ballot": null},
+    {"id": "brewer", "name": "Matt Brewer", "wiki": [], "ballot": null},
+    {"id": "holberg", "name": "Joe Holberg", "wiki": [], "ballot": null},
+    {"id": "nee", "name": "Lisa Nee", "wiki": [], "ballot": null},
+    {"id": "quinlan", "name": "Bill Quinlan", "wiki": [], "ballot": null},
+    {"id": "ma", "name": "Zoe Ma", "wiki": [], "ballot": null},
+    {"id": "carter-walters", "name": "Danielle Carter-Walters", "wiki": [], "ballot": null}
+  ],
+  "photos": {}
+}

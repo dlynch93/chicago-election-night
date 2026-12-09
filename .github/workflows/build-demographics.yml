@@ -1,0 +1,27 @@
+name: Build precinct demographics
+
+# Run once by hand. Matches 2020 Census voting-age population by race to every
+# precinct, for the coalition tracker. Takes about 5 minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install shapely
+      - run: python scripts/build_demographics.py docs/data/replay-2023.json:2023 docs/data/precincts-2025.json:2025
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/demog-*.json
+          git diff --cached --quiet || git commit -m "Add precinct demographics from the 2020 Census"
+          git pull -q --rebase && git push

@@ -24,7 +24,7 @@ from shapely.strtree import STRtree
 
 UA = {"User-Agent": "chicago-election-night-dashboard"}
 TIGER = "https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_17_tabblock20.zip"
-API = "https://api.census.gov/data/2020/dec/pl?get=P4_001N,P4_002N,P4_005N,P4_006N&for=block:*&in=state:17&in=county:031&in=tract:{tract}"
+API = "https://api.census.gov/data/2020/dec/pl?get=P4_001N,P4_002N,P4_005N,P4_006N&for=block:*&in=state:17&in=county:031&in=tract:*"
 GROUPS = ["white", "black", "hispanic", "other"]
 CACHE = Path("/tmp/census")
 
@@ -62,8 +62,12 @@ def blocks():
     tracts = sorted({g[5:11] for g in pts})
     print("%d populated Cook County blocks in %d tracts" % (len(pts), len(tracts)))
     vap = {}
-    for i in range(0, len(tracts), 50):  # the API takes a comma list of tracts
-        rows = json.loads(fetch(API.format(tract=",".join(tracts[i:i + 50]))))
+    body = fetch(API)
+    try:
+        rows = json.loads(body)
+    except ValueError:
+        sys.exit("Census API answered: %r" % body[:300])
+    if True:
         h = rows[0]
         for r in rows[1:]:
             d = dict(zip(h, r))

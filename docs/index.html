@@ -134,13 +134,23 @@ footer.band{border-top:0;padding-top:0}
 .tnc .go:hover{background:#41b6e6;color:#06263b}
 .tnc .st{display:block;width:96px;height:20px;margin-bottom:10px}
 .fribbon{height:27px;margin:0 calc(-1*max(5vw,16px));background:linear-gradient(#06263b 0 3px,#41b6e6 3px 11px,#fff 11px 19px,#41b6e6 19px 27px)}
+
+/* ---------- share ---------- */
+.shr{min-height:32px;padding:0 14px 0 11px;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;letter-spacing:.02em}
+.shr svg{width:15px;height:15px}.shr:hover{background:#41b6e6;border-color:#41b6e6;color:#06263b}
+#shm{position:fixed;z-index:60;min-width:230px;background:#fff;color:#06263b;border-radius:10px;box-shadow:0 12px 32px rgba(6,38,59,.28);padding:6px;display:none;font-size:15px}
+#shm.open{display:block}
+#shm a,#shm button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:7px;background:none;color:inherit;text-decoration:none;font:inherit;text-align:left;cursor:pointer}
+#shm a:hover,#shm button:hover,#shm a:focus-visible,#shm button:focus-visible{background:#e8f5fc}
+#shm svg{width:18px;height:18px;flex:none}#shm hr{border:0;border-top:1px solid #d9e3ea;margin:4px 6px}
+#shm .ok{font-size:13px;color:#0b4f7a;padding:2px 12px 6px;margin:0}#shm .ok:empty{display:none}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dev" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#0b4f7a" stroke-width="2.4"/><path d="M12 22V12.4M12 12.4 4.95 5.3M12 12.4l7.05-7.1" fill="none" stroke="#0b4f7a" stroke-width="2.4" stroke-linecap="butt"/></symbol></svg>
 <header class="mast B" id="mast">
   <div class="topline"><div class="wrap"><span>City of Chicago · Municipal General Election · Feb. 23, 2027</span>
-    <div class="tag"><span class="pill" id="mode">Replay · Feb 28, 2023</span><span id="upd">Loading results…</span></div></div></div>
+    <div class="tag"><span class="pill" id="mode">Replay · Feb 28, 2023</span><span id="upd">Loading results…</span><button class="shr" id="shb" aria-haspopup="true" aria-expanded="false" aria-controls="shm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</button></div></div></div>
   <div class="main"><div class="wrap">
     <svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 22.6V12.4M12 12.4 4.5 4.9M12 12.4l7.5-7.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
     <div><div class="kick"><svg viewBox="0 0 114 24" aria-hidden="true"><path d="M12.00,1.00L14.40,7.84L21.53,6.50L16.80,12.00L21.53,17.50L14.40,16.16L12.00,23.00L9.60,16.16L2.47,17.50L7.20,12.00L2.47,6.50L9.60,7.84ZM42.00,1.00L44.40,7.84L51.53,6.50L46.80,12.00L51.53,17.50L44.40,16.16L42.00,23.00L39.60,16.16L32.47,17.50L37.20,12.00L32.47,6.50L39.60,7.84ZM72.00,1.00L74.40,7.84L81.53,6.50L76.80,12.00L81.53,17.50L74.40,16.16L72.00,23.00L69.60,16.16L62.47,17.50L67.20,12.00L62.47,6.50L69.60,7.84ZM102.00,1.00L104.40,7.84L111.53,6.50L106.80,12.00L111.53,17.50L104.40,16.16L102.00,23.00L99.60,16.16L92.47,17.50L97.20,12.00L92.47,6.50L99.60,7.84Z" fill="#e4002b"/></svg>Election night results</div>
@@ -451,5 +461,23 @@ async function watch(d){ // switch from replay to the live feed as soon as it ha
 }
 }
 </script>
+<div id="shm" role="menu" aria-label="Share this page">
+  <a role="menuitem" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fdlynch93.github.io%2Fchicago-election-night%2F"><svg viewBox="0 0 24 24" fill="#1877f2"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>Facebook</a>
+  <a role="menuitem" target="_blank" rel="noopener" href="https://x.com/intent/post?text=Live%20results%20for%20the%20Chicago%20mayoral%20election%3A%20every%20precinct%2C%20every%20vote.%20Presented%20by%20The%20New%20Chicagoan.&amp;url=https%3A%2F%2Fdlynch93.github.io%2Fchicago-election-night%2F"><svg viewBox="0 0 24 24" fill="#000"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4 5.5-6.4zm-1.2 17.9h1.9L7.1 4.2H5.1z"/></svg>X</a>
+  <a role="menuitem" target="_blank" rel="noopener" href="https://bsky.app/intent/compose?text=Live%20results%20for%20the%20Chicago%20mayoral%20election%3A%20every%20precinct%2C%20every%20vote.%20Presented%20by%20The%20New%20Chicagoan.%20https%3A%2F%2Fdlynch93.github.io%2Fchicago-election-night%2F"><svg viewBox="0 0 24 24" fill="#1185fe"><path d="M5.2 3.2C8 5.3 11 9.5 12 11.7c1-2.2 4-6.4 6.8-8.5 2-1.5 5.2-2.6 5.2 1 0 .7-.4 6.1-.7 7-.9 3.1-4.1 3.9-7 3.4 5 .9 6.3 3.7 3.5 6.5-5.2 5.4-7.5-1.3-8.1-3.1L12 16.9l-.3.9c-.6 1.8-2.9 8.5-8.1 3.1-2.8-2.8-1.5-5.6 3.5-6.5-2.9.5-6.1-.3-7-3.4C-.2 10.1-.6 4.9-.6 4.2c0-3.6 3.2-2.5 5.2-1z"/></svg>Bluesky</a>
+  <a role="menuitem" href="img/share-card-instagram.png" download="chicago-election-night-instagram.png"><svg viewBox="0 0 24 24" fill="none" stroke="#c13584" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#c13584"/></svg>Instagram image (download)</a>
+  <hr><button role="menuitem" id="shc"><svg viewBox="0 0 24 24" fill="none" stroke="#0b4f7a" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copy link</button>
+  <p class="ok" id="sho" aria-live="polite"></p>
+</div>
+<script>{const b=document.getElementById('shb'),m=document.getElementById('shm'),U='https://dlynch93.github.io/chicago-election-night/';
+const close=()=>{m.classList.remove('open');b.setAttribute('aria-expanded','false')};
+const place=()=>{const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px'};
+b.addEventListener('click',async e=>{e.stopPropagation();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:document.title,text:'Live results for the Chicago mayoral election: every precinct, every vote. Presented by The New Chicagoan.',url:U});return}catch(err){if(err.name==='AbortError')return}}
+  const o=!m.classList.contains('open');m.classList.toggle('open',o);b.setAttribute('aria-expanded',o);if(o){place();m.querySelector('a').focus()}});
+document.getElementById('shc').addEventListener('click',async()=>{const t=document.getElementById('sho');try{await navigator.clipboard.writeText(U);t.textContent='Link copied.'}catch(e){t.textContent=U}});
+document.addEventListener('click',e=>{if(!m.contains(e.target))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){close();b.focus()}});
+addEventListener('resize',()=>m.classList.contains('open')&&place());addEventListener('scroll',close,{passive:true})}</script>
 </body>
 </html>

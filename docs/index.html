@@ -136,8 +136,10 @@ footer.band{border-top:0;padding-top:0}
 .fribbon{height:27px;margin:0 calc(-1*max(5vw,16px));background:linear-gradient(#06263b 0 3px,#41b6e6 3px 11px,#fff 11px 19px,#41b6e6 19px 27px)}
 
 /* ---------- share ---------- */
-.shr{min-height:32px;padding:0 14px 0 11px;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;letter-spacing:.02em}
-.shr svg{width:15px;height:15px}.shr:hover{background:#41b6e6;border-color:#41b6e6;color:#06263b}
+.shr{margin-top:18px;min-height:44px;padding:0 20px 0 16px;border-radius:99px;border:0;font-size:16px;font-weight:700;display:inline-flex;align-items:center;gap:9px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.shr svg{width:18px;height:18px}
+.mast.A .shr{background:#41b6e6;color:#06263b}.mast.A .shr:hover{background:#fff}
+.mast.B .shr{background:#06263b;color:#fff}.mast.B .shr:hover{background:#0b4f7a}
 #shm{position:fixed;z-index:60;min-width:230px;background:#fff;color:#06263b;border-radius:10px;box-shadow:0 12px 32px rgba(6,38,59,.28);padding:6px;display:none;font-size:15px}
 #shm.open{display:block}
 #shm a,#shm button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:7px;background:none;color:inherit;text-decoration:none;font:inherit;text-align:left;cursor:pointer}
@@ -150,12 +152,13 @@ footer.band{border-top:0;padding-top:0}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dev" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#0b4f7a" stroke-width="2.4"/><path d="M12 22V12.4M12 12.4 4.95 5.3M12 12.4l7.05-7.1" fill="none" stroke="#0b4f7a" stroke-width="2.4" stroke-linecap="butt"/></symbol></svg>
 <header class="mast B" id="mast">
   <div class="topline"><div class="wrap"><span>City of Chicago · Municipal General Election · Feb. 23, 2027</span>
-    <div class="tag"><span class="pill" id="mode">Replay · Feb 28, 2023</span><span id="upd">Loading results…</span><button class="shr" id="shb" aria-haspopup="true" aria-expanded="false" aria-controls="shm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share</button></div></div></div>
+    <div class="tag"><span class="pill" id="mode">Replay · Feb 28, 2023</span><span id="upd">Loading results…</span></div></div></div>
   <div class="main"><div class="wrap">
     <svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 22.6V12.4M12 12.4 4.5 4.9M12 12.4l7.5-7.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
     <div><div class="kick"><svg viewBox="0 0 114 24" aria-hidden="true"><path d="M12.00,1.00L14.40,7.84L21.53,6.50L16.80,12.00L21.53,17.50L14.40,16.16L12.00,23.00L9.60,16.16L2.47,17.50L7.20,12.00L2.47,6.50L9.60,7.84ZM42.00,1.00L44.40,7.84L51.53,6.50L46.80,12.00L51.53,17.50L44.40,16.16L42.00,23.00L39.60,16.16L32.47,17.50L37.20,12.00L32.47,6.50L39.60,7.84ZM72.00,1.00L74.40,7.84L81.53,6.50L76.80,12.00L81.53,17.50L74.40,16.16L72.00,23.00L69.60,16.16L62.47,17.50L67.20,12.00L62.47,6.50L69.60,7.84ZM102.00,1.00L104.40,7.84L111.53,6.50L106.80,12.00L111.53,17.50L104.40,16.16L102.00,23.00L99.60,16.16L92.47,17.50L97.20,12.00L92.47,6.50L99.60,7.84Z" fill="#e4002b"/></svg>Election night results</div>
       <h1>Chicago Mayor</h1>
-      <p class="dek">Live returns from all 1,291 precincts. A majority wins outright; otherwise the top two meet in the April 6 runoff.</p></div>
+      <p class="dek">Live returns from all 1,291 precincts. A majority wins outright; otherwise the top two meet in the April 6 runoff.</p>
+      <button class="shr" id="shb" aria-haspopup="true" aria-expanded="false" aria-controls="shm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share this page</button></div>
   </div></div>
   <svg class="sky" viewBox="0 0 1220 312" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
     <defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#41b6e6" stop-opacity="0"/><stop offset="1" stop-color="#41b6e6" stop-opacity=".22"/></linearGradient></defs>

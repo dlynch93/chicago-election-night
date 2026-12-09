@@ -9,7 +9,6 @@ Writes docs/data/demog-<year>.json for each precinct file given.
 Usage: python scripts/build_demographics.py docs/data/replay-2023.json:2023 docs/data/precincts-2025.json:2025
 Needs: shapely.
 """
-import csv
 import io
 import json
 import struct
@@ -24,7 +23,7 @@ from shapely.strtree import STRtree
 
 UA = {"User-Agent": "chicago-election-night-dashboard"}
 TIGER = "https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_17_tabblock20.zip"
-API = "https://api.census.gov/data/2020/dec/pl?get=P4_001N,P4_002N,P4_005N,P4_006N&for=block:*&in=state:17&in=county:031&in=tract:*"
+PL_ZIP = "https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Illinois/il2020.pl.zip"
 GROUPS = ["white", "black", "hispanic", "other"]
 CACHE = Path("/tmp/census")
 
@@ -59,22 +58,27 @@ def blocks():
     for r in dbf_rows(dbf):
         if r["COUNTYFP20"] == "031" and int(r["POP20"] or 0) > 0:
             pts[r["GEOID20"]] = (float(r["INTPTLON20"]), float(r["INTPTLAT20"]))
-    tracts = sorted({g[5:11] for g in pts})
-    print("%d populated Cook County blocks in %d tracts" % (len(pts), len(tracts)))
+    # P.L. 94-171 summary file (no API key needed): geo header maps record numbers to block ids,
+    # segment 2 holds tables P3, P4, H1. P4 cells: 1 total 18+, 2 Hispanic, 5 white alone, 6 Black alone.
+    z = zipfile.ZipFile(io.BytesIO(fetch(PL_ZIP, True)))
+    names = z.namelist()
+    geo = next(n for n in names if n.endswith("geo2020.pl"))
+    seg2 = next(n for n in names if n.endswith("000022020.pl"))
+    rec = {}
+    for line in io.TextIOWrapper(z.open(geo), encoding="latin-1"):
+        f = line.split("|")
+        if f[2] == "750" and f[9][2:5] == "031":  # census blocks in Cook County
+            rec[f[7]] = f[9]
     vap = {}
-    body = fetch(API)
-    try:
-        rows = json.loads(body)
-    except ValueError:
-        sys.exit("Census API answered: %r" % body[:300])
-    if True:
-        h = rows[0]
-        for r in rows[1:]:
-            d = dict(zip(h, r))
-            geoid = d["state"] + d["county"] + d["tract"] + d["block"]
-            tot, hisp, wh, bl = (int(d[k]) for k in ("P4_001N", "P4_002N", "P4_005N", "P4_006N"))
-            if tot:
-                vap[geoid] = (wh, bl, hisp, max(0, tot - wh - bl - hisp))
+    for line in io.TextIOWrapper(z.open(seg2), encoding="latin-1"):
+        f = line.rstrip("\n").split("|")
+        g = rec.get(f[4])
+        if not g:
+            continue
+        p4 = f[76:76 + 73]
+        tot, hisp, wh, bl = int(p4[0]), int(p4[1]), int(p4[4]), int(p4[5])
+        if tot:
+            vap[g] = (wh, bl, hisp, max(0, tot - wh - bl - hisp))
     print("%d blocks with adults" % len(vap))
     return pts, vap
 

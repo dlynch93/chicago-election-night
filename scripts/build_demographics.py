@@ -25,6 +25,32 @@ UA = {"User-Agent": "chicago-election-night-dashboard"}
 TIGER = "https://www2.census.gov/geo/tiger/TIGER2020/TABBLOCK20/tl_2020_17_tabblock20.zip"
 PL_ZIP = "https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/Illinois/il2020.pl.zip"
 GROUPS = ["white", "black", "hispanic", "other"]
+ACS = "https://www2.census.gov/programs-surveys/acs/summary_file/{y}/table-based-SF/data/5YRData/acsdt5y{y}-b19001.dat"
+BRACKETS = ["Less than $10,000", "$10,000 to $14,999", "$15,000 to $19,999", "$20,000 to $24,999", "$25,000 to $29,999",
+            "$30,000 to $34,999", "$35,000 to $39,999", "$40,000 to $44,999", "$45,000 to $49,999", "$50,000 to $59,999",
+            "$60,000 to $74,999", "$75,000 to $99,999", "$100,000 to $124,999", "$125,000 to $149,999",
+            "$150,000 to $199,999", "$200,000 or more"]
+
+
+def income():
+    """Households by income bracket (ACS 5-year table B19001) for Cook County block groups."""
+    for y in (2025, 2024, 2023):
+        try:
+            text = fetch(ACS.format(y=y))
+        except Exception as e:
+            print("ACS %d not available (%s)" % (y, e))
+            continue
+        lines = text.splitlines()
+        head = lines[0].split("|")
+        cols = [head.index("B19001_E%03d" % i) for i in range(2, 18)]
+        out = {}
+        for line in lines[1:]:
+            f = line.split("|")
+            if f[0].startswith("1500000US17031"):
+                out[f[0][9:]] = [int(float(f[c] or 0)) for c in cols]
+        print("ACS %d-year ending %d: %d Cook County block groups" % (5, y, len(out)))
+        return y, out
+    sys.exit("No ACS B19001 file found")
 CACHE = Path("/tmp/census")
 
 
@@ -93,6 +119,10 @@ def decode(flat):
 
 def main(args):
     pts, vap = blocks()
+    acs_year, inc = income()
+    bg_total = {}
+    for g, v in vap.items():
+        bg_total[g[:12]] = bg_total.get(g[:12], 0) + sum(v)
     for arg in args:
         src, year = arg.split(":")
         rows = json.loads(Path(src).read_text())["precincts"]
@@ -100,6 +130,7 @@ def main(args):
         polys = [unary_union([Polygon(decode(p[0]), [decode(h) for h in p[1:]]).buffer(0) for p in r[-1]]).buffer(0.00003) for r in rows]
         tree = STRtree(polys)
         tot = [[0, 0, 0, 0] for _ in keys]
+        bg_prec = {}  # block group -> {precinct index: adults}
         missed = 0
         for g, v in vap.items():
             if g not in pts:
@@ -111,9 +142,25 @@ def main(args):
             t = tot[int(hit[0])]
             for j in range(4):
                 t[j] += v[j]
+            d = bg_prec.setdefault(g[:12], {})
+            d[int(hit[0])] = d.get(int(hit[0]), 0) + sum(v)
         out = Path("docs/data/demog-%s.json" % year)
         out.write_text(json.dumps({"source": "2020 Census P.L. 94-171, table P4 (voting-age population), blocks matched to precincts",
                                    "groups": GROUPS, "keys": keys, "vap": tot}, separators=(",", ":")))
+        # share each block group's households among precincts by where its adults live
+        hh = [[0.0] * 16 for _ in keys]
+        for bg, parts in bg_prec.items():
+            counts = inc.get(bg)
+            if not counts:
+                continue
+            bg_adults = bg_total.get(bg) or sum(parts.values())
+            for i, a in parts.items():
+                for j in range(16):
+                    hh[i][j] += counts[j] * a / bg_adults
+        Path("docs/data/income-%s.json" % year).write_text(json.dumps({
+            "source": "American Community Survey 5-year estimates ending %d, table B19001 (households by income), block groups shared among precincts by adult population" % acs_year,
+            "brackets": BRACKETS, "keys": keys, "hh": [[round(x, 1) for x in r] for r in hh]}, separators=(",", ":")))
+        print("%s: income written, citywide households %d" % (year, sum(map(sum, hh))))
         city = [sum(t[j] for t in tot) for j in range(4)]
         print("%s: %d precincts, citywide adults %s (white, Black, Hispanic, other); %d blocks outside the city" % (year, len(keys), city, missed))
 

@@ -27,7 +27,7 @@
    PICTURE: a large flag that fills left to right as votes are counted, beside the race standings with faces.
    COLOUR and TYPE: flag white, flag blue #41b6e6 (ramp to deep #0b4f7a), flag red #e4002b as the one accent. Big Shoulders Display + Public Sans.
    LAYOUT: masthead (municipal Y, title, original skyline; flag-day look by day, night look 8 PM-6 AM Chicago time) ending in flag stripes; flag hero with standings; replay bar; precinct map with lookup beside it; notes. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1824);--ink:light-dark(#0d1b26,#eef4f8);--mute:light-dark(#566673,#9fb2c0);--line:light-dark(#d9e3ea,#20384a);--panel:light-dark(#f3f8fb,#10243a);--blue:#41b6e6;--deep:light-dark(#0b4f7a,#7fd0f2);--red:#e4002b;--empty:light-dark(#e7edf1,#1b3145);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--oth:light-dark(#a7b2bb,#5a6d7c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1824);--ink:light-dark(#0d1b26,#eef4f8);--mute:light-dark(#566673,#9fb2c0);--line:light-dark(#d9e3ea,#20384a);--panel:light-dark(#f3f8fb,#10243a);--blue:#41b6e6;--deep:light-dark(#0b4f7a,#7fd0f2);--red:#e4002b;--empty:light-dark(#e7edf1,#1b3145);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a37f,#00a888);--s4:light-dark(#8b5cd6,#9a6de6);--s5:light-dark(#d23f7a,#e0548c);--oth:light-dark(#a7b2bb,#5a6d7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -79,17 +79,18 @@ input[type=text]{width:100%;min-height:44px;border:1px solid var(--line);border-
 details{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 textarea{width:100%;min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
 pre{overflow-x:auto;background:var(--panel);padding:12px;border-radius:8px;font-size:13px}
-.coal{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
-.crow{display:grid;grid-template-columns:36px minmax(0,8.5em) minmax(0,1fr);gap:10px;align-items:center;padding:7px 0}
-.stack{display:flex;height:26px;border-radius:4px;overflow:hidden;gap:2px;background:var(--bg)}
-.stack.thin{gap:1px}.stack>div{display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;transition:flex-basis .4s}
-.g-white{background:#6a4ce2}.stack>div.lo,.sw.lo{opacity:.5}.g-black{background:#c2410c}.g-hispanic{background:#d28e05}.g-other{background:#8a96a0}
-table.sup{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}table.sup th,table.sup td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}table.sup th:first-child,table.sup td:first-child{text-align:left}
-table.sup td b{font-weight:700}
+.chead{font-size:clamp(19px,2.4vw,24px);font-weight:700;line-height:1.3;margin:4px 0 4px;max-width:46ch;text-wrap:balance}
+.ckey{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 16px;font-size:14px;font-weight:600}.ckey span{display:flex;align-items:center;gap:6px}.ckey .av{width:26px;height:26px}
+.ep{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:6px 16px;align-items:center}
+.ep .lab{font-weight:700;font-size:15px;line-height:1.25}.ep .lab small{display:block;font-weight:400;color:var(--mute);font-size:13px}.ep .gap{grid-column:1/-1;height:6px}
+.eb{display:flex;height:40px;border-radius:5px;overflow:hidden;gap:2px;background:var(--bg)}
+.eb>div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;line-height:1.1;text-align:center;transition:flex-basis .4s}
+.eb>div em{font-style:normal;font-weight:600;font-size:12px;display:block;opacity:.92}.eb>.o{background:var(--oth)}.ep .faint{opacity:.55}
+@media(max-width:700px){.ep{grid-template-columns:minmax(0,1fr)}.ep .lab{margin-top:6px}.eb .t{font-size:0}}
 footer{border-top:4px solid var(--blue)}footer a{color:var(--deep)}
 @media(max-width:820px){.hero,.mapgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.row{grid-template-columns:32px minmax(0,7em) minmax(0,1fr) 3.9em}.av{width:32px;height:32px}.two{grid-template-columns:1fr 1fr}.two button{grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){.bar>div,#fillr{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.eb>div,.bar>div,#fillr{transition:none!important}}
 
 /* ---------- masthead (redesign preview) ---------- */
 .mast{position:relative;color:#fff;overflow:hidden;isolation:isolate;transition:background-color 1.2s,color 1.2s}
@@ -222,15 +223,13 @@ footer.band{border-top:0;padding-top:0}
 
 <section class="band" style="background:var(--panel);border-top:1px solid var(--line)"><div class="wrap">
   <h2 id="coalh">Coalitions</h2>
-  <div class="seg" role="group" aria-label="Coalition breakdown" id="coaltabs"><button id="cR" aria-pressed="true">By race</button><button id="cI" aria-pressed="false">By income</button><button id="cX" aria-pressed="false">Race by area income</button></div>
-  <p class="sub" id="coalsub">Estimated share of each candidate's votes coming from white, Black and Hispanic voters, updated as precincts report.</p>
-  <div class="coal">
-    <div><div id="coalrows"></div><div class="legend" id="coalleg"></div></div>
-    <div><p class="sub" style="margin:0 0 6px" id="suph">Estimated support within each group</p><table class="sup" id="sup"></table></div>
-  </div>
+  <div class="seg" role="group" aria-label="Coalition breakdown" id="coaltabs"><button id="cR" aria-pressed="true">By race</button><button id="cI" aria-pressed="false">By income</button><button id="cX" aria-pressed="false">Race and income</button></div>
+  <p class="chead" id="coalhead"></p>
+  <p class="sub" id="coalsub">How each group of voters split between the candidates, estimated as precincts report.</p>
+  <div id="coalrows"></div>
   <details><summary>How these estimates work</summary>
     <p class="note">Nobody's ballot records their race, so these are statistical estimates, not counts. Each precinct's results are paired with its 2020 Census voting-age population by race (table P4, matched block by block). A standard ecological-inference model then finds the group-by-group support rates that best explain the results across all counted precincts, allowing for different turnout in each group. Turnout comes from fully reported precincts. Precincts that are mostly one group anchor the estimate; mixed precincts carry more uncertainty, and the method assumes voters of a group vote alike across the city. Early in the night, when few precincts are in, the numbers can swing. "Other" is everyone else, mostly Asian American residents. Census counts include adults who are not citizens, which lowers estimated Hispanic and Asian American turnout.</p>
-    <p class="note">The income tab works the same way with the Census Bureau's 16 household-income brackets (American Community Survey 5-year estimates, table B19001). Income is reported for areas of a few hundred homes, so each area's households are shared among its precincts by population, and the survey itself has sampling error. With 16 brackets the estimates are much less certain than the race breakdown; read neighbouring brackets together.</p>
+    <p class="note">The income tab works the same way with the Census Bureau's 16 household-income brackets (American Community Survey 5-year estimates, table B19001). Income is reported for areas of a few hundred homes, so each area's households are shared among its precincts by population, and the survey itself has sampling error. The model works with all 16 brackets and the page adds them up into four bands (under $35,000, $35,000 to $74,999, $75,000 to $149,999, and $150,000 and up). Even so, income estimates are less certain than the race breakdown.</p>
     <p class="note" id="coalcheck"><b>Check against 2023.</b> In the 296 precincts where at least 80% of adults are Black, Lightfoot won 39% and Wilson 22%; the model puts their support among Black voters citywide at 42% and 22%. In the 101 precincts at least 80% Hispanic, Garc&iacute;a won 52% (model: 65% of Hispanic voters). In the 77 precincts at least 80% white, mostly on the Northwest Side, Vallas won 65%; the model's 50% covers all white voters, including the lakefront, where Johnson ran stronger.</p>
   </details>
 </div></section>
@@ -302,7 +301,7 @@ $('flag').innerHTML=`<defs><clipPath id="clip"><rect id="fillr" width="0" height
 <rect x=".5" y=".5" width="299" height="199" fill="none" stroke="#0b4f7a" stroke-opacity=".35"/><line id="edge" x1="0" x2="0" y1="0" y2="200" stroke="#0b4f7a" stroke-width="1.5"/>`;
 
 /* ---------- standings ---------- */
-const COLORS=['var(--s1)','var(--s2)','var(--s3)'];
+const COLORS=['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
 function setColors(tot){colorOf={};CANDS.map((c,i)=>[c.id,tot[i]]).sort((a,b)=>b[1]-a[1]).forEach(([id],i)=>colorOf[id]=COLORS[i]||'var(--oth)')}
 function render(){
   let sum=0,done=0;const tot=CANDS.map(()=>0);
@@ -403,23 +402,30 @@ function coalition(D){
     if(D.ordered)for(let c=0;c<nc;c++){const b=B[c];B[c]=b.map((v,j)=>{const L=b[Math.max(0,j-1)],R=b[Math.min(G-1,j+1)];return .25*L+.5*v+.25*R})} // smoothed EM: neighbouring brackets vote alike
   }
   return{B,num,T,n:rows.length}}
+const BANDS={race:{rows:[[0],[1],[2],[3]],labels:['White voters','Black voters','Hispanic voters','Asian American and other voters'],faint:[3]},
+  income:{rows:[[0,1,2,3,4,5],[6,7,8,9,10],[11,12,13],[14,15]],labels:['Earning under $35,000','Earning $35,000–$74,999','Earning $75,000–$149,999','Earning $150,000 and up'],faint:[]},
+  raceinc:{rows:[[0],[4],[1],[5],[2],[6]],labels:['White voters, lower-income areas','White voters, higher-income areas','Black voters, lower-income areas','Black voters, higher-income areas','Hispanic voters, lower-income areas','Hispanic voters, higher-income areas'],faint:[]}};
+const pc=x=>Math.round(x*100)+'%',sur=n=>n.split(' ').slice(-1)[0];
 function renderCoalition(){const D=DIMS[dim],k=coalition(D);if(!k)return;
-  if(k.few!==undefined){$('coalrows').innerHTML=`<p class="note">Estimates start once 25 precincts have reported (${k.few} so far).</p>`;$('sup').innerHTML='';return}
-  const gs=D.groups,G=gs.length,tot=k.num.map(r=>r.reduce((a,b)=>a+b,0)),order=CANDS.map((c,i)=>i).sort((a,b)=>tot[b]-tot[a]).slice(0,5),inc=dim==='income';
-  $('coalrows').innerHTML=order.map(i=>{const t=tot[i]||1;return`<div class="crow">${avatar(CANDS[i].id)}<div class="nm"><b>${esc(CANDS[i].name)}</b></div><div class="stack${inc?' thin':''}" role="img" aria-label="${esc(CANDS[i].name)}: ${gs.map((g,j)=>esc(g)+' '+Math.round(k.num[i][j]/t*100)+'%').join(', ')}">${gs.map((g,j)=>{const p=k.num[i][j]/t*100;return`<div class="${D.cls[j]}" style="flex:0 0 ${p.toFixed(1)}%" title="${esc(g)}: ${p.toFixed(0)}%">${p>=(inc?12:9)?Math.round(p)+'%':''}</div>`}).join('')}</div></div>`}).join('');
-  $('coalleg').innerHTML=inc?`<span>${esc(gs[0])}</span><span class="ramp inc"></span><span>${esc(gs[G-1])}</span>`:gs.map((g,j)=>`<span><i class="sw ${D.cls[j]}"></i>${esc(g)} voters</span>`).join('');
-  if(dim==='raceinc'){
-    $('coalleg').innerHTML=D.short.map((g,j)=>`<span><i class="sw g-${g.toLowerCase()} lo"></i><i class="sw g-${g.toLowerCase()}"></i>${g}</span>`).join('')+'<span>Lighter shade: lower-income areas</span>';
-    $('sup').innerHTML=`<tr><th>Candidate</th>${['White','Black','Hispanic'].map(g=>`<th>${g}<br><small>lower · higher</small></th>`).join('')}</tr>`+order.map(i=>`<tr><td>${esc(CANDS[i].name)}</td>${[0,1,2].map(j=>`<td>${Math.round(k.B[i][j]*100)}% · ${Math.round(k.B[i][j+4]*100)}%</td>`).join('')}</tr>`).join('');
-    $('suph').textContent='Estimated support within each group, in lower- and higher-income areas';
-    $('coalsub').textContent=`Race estimates split by area income: precincts whose median household income is under ${D.cut} count as lower-income areas. Based on ${fmt(k.n)} precincts with votes counted.`;return}
-  if(inc){ // brackets down the side so 16 rows fit a phone
-    $('sup').innerHTML=`<tr><th>Household income</th>${order.map(i=>`<th>${esc(CANDS[i].name.split(' ').slice(-1)[0])}</th>`).join('')}</tr>`+gs.map((g,j)=>{const best=Math.max(...order.map(i=>k.B[i][j]));return`<tr><td>${esc(g.replace(' to ','–'))}</td>${order.map(i=>{const b=k.B[i][j];return`<td>${b===best?'<b>':''}${Math.round(b*100)}%${b===best?'</b>':''}</td>`}).join('')}</tr>`}).join('');
-    $('suph').textContent='Estimated support within each income bracket';
-    $('coalsub').textContent=`Estimated share of each candidate's votes from each household-income bracket, based on ${fmt(k.n)} precincts with votes counted. Brackets run from lowest (light) to highest income (dark).`}
-  else{$('sup').innerHTML=`<tr><th>Candidate</th>${gs.map(g=>`<th>${esc(g)}</th>`).join('')}</tr>`+order.map(i=>{const best=Math.max(...k.B[i]);return`<tr><td>${esc(CANDS[i].name)}</td>${k.B[i].map(b=>`<td>${b===best?'<b>':''}${Math.round(b*100)}%${b===best?'</b>':''}</td>`).join('')}</tr>`}).join('');
-    $('suph').textContent='Estimated support within each group';
-    $('coalsub').textContent=`Estimated share of each candidate's votes from each group, based on ${fmt(k.n)} precincts with votes counted. Estimated turnout: white ${Math.round(k.T[0]*100)}%, Black ${Math.round(k.T[1]*100)}%, Hispanic ${Math.round(k.T[2]*100)}% of adults.`}}
+  if(k.few!==undefined){$('coalrows').innerHTML=`<p class="note">Estimates start once 25 precincts have reported (${k.few} so far).</p>`;$('coalhead').textContent='';return}
+  const nc=CANDS.length,tot=k.num.map(r=>r.reduce((a,b)=>a+b,0)),all=tot.reduce((a,b)=>a+b,0)||1,order=CANDS.map((c,i)=>i).sort((a,b)=>tot[b]-tot[a]).slice(0,5),Bd=BANDS[dim];
+  const rows=Bd.rows.map((js,r)=>{const v=CANDS.map((c,i)=>js.reduce((a,j)=>a+k.num[i][j],0)),g=v.reduce((a,b)=>a+b,0)||1;
+    const sup=v.map(x=>x/g),win=sup.indexOf(Math.max(...sup));return{label:Bd.labels[r],size:g/all,sup,win,faint:Bd.faint.includes(r)}});
+  const nm=i=>sur(CANDS[i].name);
+  let head;
+  if(dim==='race')head=`${nm(rows[0].win)} won white voters, ${nm(rows[1].win)} led among Black voters and ${nm(rows[2].win)} carried Hispanic voters.`;
+  else if(dim==='income')head=rows[0].win===rows[3].win?`${nm(rows[0].win)} led at both ends of the income scale.`:`${nm(rows[0].win)} led among the lowest-income voters, ${nm(rows[3].win)} among the highest.`;
+  else{const same=[0,2,4].every(r=>rows[r].win===rows[r+1].win),mv=[0,2,4].map(r=>{const c=rows[r+1].win;return{r,c,d:rows[r+1].sup[c]-rows[r].sup[c]}}).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0],grp=['white','','Black','','Hispanic'][mv.r];
+    head=(same?"Income didn't change who won each group, but ":"Income changed some groups' winners. ")+`${same?'':'Most of all, '}${nm(mv.c)} did ${mv.d>0?'better':'worse'} with ${grp} voters in higher-income areas (${pc(rows[mv.r+1].sup[mv.c])}, against ${pc(rows[mv.r].sup[mv.c])}).`}
+  $('coalhead').textContent=head;
+  const key=`<div class="ckey">${order.map(i=>`<span>${avatar(CANDS[i].id)}${esc(nm(i))}</span>`).join('')}<span><span class="av" style="--c:var(--oth);background:var(--oth)"></span>Others</span></div>`;
+  $('coalrows').innerHTML=key+`<div class="ep">`+rows.map((w,r)=>{const segs=order.map(i=>({v:w.sup[i],i})),o=Math.max(0,1-segs.reduce((a,x)=>a+x.v,0));segs.push({v:o,i:-1});
+    const f=w.faint?' faint':'',gap=dim==='raceinc'&&r&&r%2===0?'<div class="gap"></div>':'';
+    return gap+`<div class="lab${f}">${esc(w.label)}<small>${pc(w.size)} of all votes${w.faint?' · least certain':''}</small></div><div class="eb${f}" role="img" aria-label="${esc(w.label)}: ${order.map(i=>esc(CANDS[i].name)+' '+pc(w.sup[i])).join(', ')}, others ${pc(o)}">`+
+      segs.filter(x=>x.v>.004).map(x=>`<div class="${x.i<0?'o':''}${x.v<.1?' t':''}" style="flex:0 0 ${(x.v*100).toFixed(1)}%${x.i<0?'':';background:'+(colorOf[CANDS[x.i].id]||'var(--oth)')}" title="${x.i<0?'Others':esc(CANDS[x.i].name)}: ${pc(x.v)}">${x.v>=.13?`<span>${x.i<0?'':'<em>'+esc(nm(x.i))+'</em>'}${pc(x.v)}</span>`:x.v>=.06?pc(x.v):''}</div>`).join('')+`</div>`}).join('')+`</div>`;
+  const n=`Based on ${fmt(k.n)} precincts with votes counted.`;
+  $('coalsub').textContent=dim==='race'?`Estimated turnout: white ${Math.round(k.T[0]*100)}%, Black ${Math.round(k.T[1]*100)}%, Hispanic ${Math.round(k.T[2]*100)}% of adults. ${n}`:
+    dim==='income'?`Household income of voters, in four bands. ${n}`:`Lower-income areas are precincts whose median household income is under ${D.cut}. ${n}`}
 function coalTick(){const now=Date.now();if(now-coalT>1500){coalT=now;renderCoalition()}else{clearTimeout(coalTick.t);coalTick.t=setTimeout(()=>{coalT=Date.now();renderCoalition()},1500)}}
 function setDim(d){dim=d;$('cR').setAttribute('aria-pressed',d==='race');$('cI').setAttribute('aria-pressed',d==='income');$('cX').setAttribute('aria-pressed',d==='raceinc');coalT=0;renderCoalition()}
 $('cR').onclick=()=>setDim('race');$('cI').onclick=()=>setDim('income');$('cX').onclick=()=>setDim('raceinc');
@@ -443,7 +449,7 @@ $('reset').onclick=()=>{stop();T=0;render()};
       const cut=med(city);DIMS.raceinc.cut='$'+LOW[cut]+',000';
       DIMS.raceinc.data[y]=new Map([...R].map(([k,a])=>{const h=I.get(k),hi=h&&med(h)>=cut;return[k,hi?[0,0,0,0,...a]:[...a,0,0,0,0]]}))}
     for(const D of Object.values(DIMS))if(D.data['2023']){const rows=P.map(x=>({a:D.data['2023'].get(x.w+'-'+x.p),n:x.fin})).filter(r=>r.a);D.T0=turnoutFit(rows)}
-    if(!DIMS.income.groups.length)$('coaltabs').hidden=true;else{const st=document.createElement('style');st.textContent=DIMS.income.groups.map((b,j)=>`.b${j}{background:${ramp(.12+.88*j/15)}}`).join('')+`.ramp.inc{background:linear-gradient(90deg,${ramp(.12)},${ramp(1)})}`;document.head.appendChild(st)}
+    if(!DIMS.income.groups.length)$('coaltabs').hidden=true;
     $('credits').textContent=Object.values(PHOTOS).length?'Photos: '+Object.values(PHOTOS).map(p=>`${p.name}, ${p.artist} (${p.license})`).join('; ')+', via Wikimedia Commons.':'';
     $('about').textContent='Replay mode: every precinct\'s votes are the real Feb 28, 2023 first-round results. The order and timing in which precincts report is simulated, since the Board does not publish that history.';
     project(P);drawMap();fillSelects();legend();

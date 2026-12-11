@@ -16,6 +16,7 @@ A results dashboard for the Feb 23, 2027 Chicago mayoral election (runoff Apr 6,
 | `scripts/fetch_results.py` | Reads the Board's results file and writes `docs/results.json` |
 | `scripts/fetch_photos.py` | Freely licensed headshots from Wikimedia Commons |
 | `scripts/build_precincts.py` | Downloads and simplifies the City's precinct map |
+| `scripts/build_wards.py` | Merges precincts into ward outlines (`docs/data/wards-2023.json`, `wards-2025.json`) |
 
 Test locally: `python scripts/fetch_results.py --mode simulate --minutes 120`, then `python -m http.server -d docs` and open http://localhost:8000.
 

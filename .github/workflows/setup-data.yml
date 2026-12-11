@@ -18,6 +18,8 @@ jobs:
           python-version: "3.12"
       - name: Download current precinct boundaries
         run: python scripts/build_precincts.py
+      - name: Build ward outlines from the precinct maps
+        run: pip install shapely && python scripts/build_wards.py
       - name: Download candidate photos
         run: python scripts/fetch_photos.py
       - name: Check the Board's results files can be reached

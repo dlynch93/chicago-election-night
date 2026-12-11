@@ -66,6 +66,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .fig{position:relative;width:100%;min-height:300px}#map{width:100%;height:auto;display:block;touch-action:manipulation}
 #map path{stroke:var(--bg);stroke-width:.35;vector-effect:non-scaling-stroke;cursor:pointer}
 #map path:hover,#map path.sel{stroke:var(--red);stroke-width:2}
+.stamp{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;padding:4px 12px 4px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);transition:background .6s}
+.stamp b{font-variant-numeric:tabular-nums;white-space:nowrap}.stamp .ago{white-space:nowrap}.stamp .ago{color:var(--mute)}.stamp.flash{background:light-dark(#d6effa,#16405e);transition:none}
+.stamp .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}.stamp.on .dot{background:var(--red);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(228,0,43,.55)}70%,100%{box-shadow:0 0 0 7px rgba(228,0,43,0)}}
+#map path.wd{stroke:var(--bg);stroke-width:1.3}#map text{font:700 17px "Public Sans",system-ui,sans-serif;fill:#fff;stroke:rgba(6,38,59,.55);stroke-width:3px;paint-order:stroke;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.wt{max-height:440px;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:10px}
+.wt table{width:100%;border-collapse:collapse;font-size:14px}.wt th,.wt td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.wt th{position:sticky;top:0;background:var(--panel);font-size:13px;color:var(--mute);font-weight:600}.wt td.n{text-align:right;font-variant-numeric:tabular-nums}.wt tr{cursor:pointer}.wt tbody tr:hover,.wt tr.sel{background:var(--panel)}
+.wt .ld{display:flex;align-items:center;gap:8px}.wt .av{width:24px;height:24px;border-width:2px}
+@media(prefers-reduced-motion:reduce){.stamp .dot{animation:none!important}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);align-items:center;margin-top:8px}
 .ramp{width:160px;height:10px;border-radius:3px;background:linear-gradient(90deg,#e7edf1,#41b6e6,#0b4f7a)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
@@ -181,6 +191,7 @@ footer.band{border-top:0;padding-top:0}
     <svg id="flag" viewBox="0 0 300 200" role="img" aria-label="Chicago flag filled to the share of votes counted"></svg>
     <div class="pct"><div class="big" id="pctv">0%</div><span>of the expected vote counted</span></div>
     <div class="facts"><div><b id="bc">0</b> ballots counted</div><div><b id="pr">0</b> of <b id="pt">0</b> precincts fully reported</div></div>
+    <div class="stamp" id="stamp" role="status"><i class="dot" aria-hidden="true"></i><span>Last updated <b id="lu">–</b> <span class="ago" id="ago"></span></span></div>
   </div>
   <div>
     <div class="leadbox"><span id="leadav"></span><h2 id="lead">Waiting for first results</h2></div>
@@ -199,21 +210,22 @@ footer.band{border-top:0;padding-top:0}
 
 <section class="band"><div class="wrap mapgrid">
   <div>
-    <h2>Every precinct</h2>
-    <p class="sub">All 1,291 precincts. Tap one for its count.</p>
-    <div class="seg" role="group" aria-label="Map colour"><button id="mR" aria-pressed="true">Share counted</button><button id="mL" aria-pressed="false">Leader</button></div>
+    <h2 id="maph">Every precinct</h2>
+    <p class="sub" id="mapsub">All 1,291 precincts. Tap one for its count.</p>
+    <div class="seg" role="group" aria-label="Map view"><button id="mR" aria-pressed="true">Share counted</button><button id="mL" aria-pressed="false">Leader</button><button id="mW" aria-pressed="false">By ward</button></div>
     <div class="fig"><svg id="map" role="img" aria-label="Precinct map of Chicago"><text x="10" y="30" fill="currentColor">Loading precinct map…</text></svg><div id="tip"></div></div>
     <div class="legend" id="leg"></div>
+    <div class="wt" id="wt" hidden></div>
   </div>
   <aside>
     <div class="card">
-      <h2 style="font-size:28px">Find your precinct</h2>
+      <h2 style="font-size:28px" id="findh">Find your precinct</h2>
       <form id="af"><label for="addr">Street address in Chicago</label>
       <input type="text" id="addr" placeholder="121 N LaSalle St" autocomplete="street-address"></form>
       <p class="msg" id="amsg"></p>
       <div class="two">
         <div><label for="sw">Ward</label><select id="sw" style="width:100%"></select></div>
-        <div><label for="sp">Precinct</label><select id="sp" style="width:100%"></select></div>
+        <div id="spbox"><label for="sp">Precinct</label><select id="sp" style="width:100%"></select></div>
         <button id="go">Show</button>
       </div>
       <div id="res"><p class="note">Choose a precinct, or tap one on the map, to follow its count.</p></div>
@@ -264,13 +276,19 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const getJSON=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
 
-let liveColored=false,CANDS=[],P=[],T=0,timer=null,mode='R',sel=null,live=null,ROSTER={},PHOTOS={},colorOf={},view=null,BASE23=new Map();
+let liveColored=false,CANDS=[],P=[],T=0,timer=null,mode='R',sel=null,live=null,ROSTER={},PHOTOS={},colorOf={},view=null,BASE23=new Map(),WARDS=[],WS=new Map(),selW=null,stampAt=null;
 
 /* ---------- geometry ---------- */
 function decode(rings){return rings.map(poly=>poly.map(f=>{const o=[];let x=0,y=0;for(let i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1];o.push([x/1e5,y/1e5])}return o}))}
-function project(list){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;list.forEach(p=>p.geo.forEach(poly=>poly[0].forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)})));
+function project(list,extra=[]){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;list.forEach(p=>p.geo.forEach(poly=>poly[0].forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)})));
   const k=Math.cos((y0+y1)/2*Math.PI/180),W=1000,s=W/((x1-x0)*k),H=(y1-y0)*s;
-  list.forEach(p=>p.d=p.geo.map(poly=>poly.map(r=>'M'+r.map(([x,y])=>((x-x0)*k*s).toFixed(1)+','+((y1-y)*s).toFixed(1)).join('L')+'Z').join('')).join(''));
+  const X=x=>(x-x0)*k*s,Y=y=>(y1-y)*s;
+  [...list,...extra].forEach(p=>p.d=p.geo.map(poly=>poly.map(r=>'M'+r.map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join('L')+'Z').join('')).join(''));
+  extra.forEach(p=>{let best=null,ba=0;p.geo.forEach(poly=>{const r=poly[0];let a=0,cx=0,cy=0;
+    for(let i=0,j=r.length-1;i<r.length;j=i++){const f=r[j][0]*r[i][1]-r[i][0]*r[j][1];a+=f;cx+=(r[j][0]+r[i][0])*f;cy+=(r[j][1]+r[i][1])*f}
+    if(Math.abs(a)>ba){ba=Math.abs(a);best=[cx/(3*a),cy/(3*a)]}});
+    if(best&&!p.geo.some(poly=>inRing(best,poly[0]))){const r=p.geo[0][0];best=r[Math.floor(r.length/2)]} // odd shapes: fall back to a boundary point
+    p.lx=X(best[0]);p.ly=Y(best[1])});
   view={W,H}}
 function inRing(pt,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>pt[1])!==(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c}return c}
 const contains=(p,pt)=>p.geo.some(poly=>inRing(pt,poly[0])&&!poly.slice(1).some(h=>inRing(pt,h)));
@@ -306,6 +324,8 @@ function setColors(tot){colorOf={};CANDS.map((c,i)=>[c.id,tot[i]]).sort((a,b)=>b
 function render(){
   let sum=0,done=0;const tot=CANDS.map(()=>0);
   P.forEach(x=>{const s=share(x);x.now=s;sum+=s.c;if(s.done)done++;s.v.forEach((v,i)=>tot[i]+=v)});
+  WS=new Map();P.forEach(x=>{let a=WS.get(x.w);if(!a)WS.set(x.w,a={w:x.w,c:0,v:CANDS.map(()=>0),n:0,done:0,exp:0});
+    const s=x.now;a.n++;a.c+=s.c;if(s.done)a.done++;a.exp+=live?(x.base||0):x.fin;s.v.forEach((v,i)=>a.v[i]+=v)});
   if(live&&live.citywide){sum=live.citywide.reduce((a,b)=>a+b,0);live.citywide.forEach((v,i)=>tot[i]=v);done=live.reporting}
   if(!Object.keys(colorOf).length)setColors(CANDS.map((c,i)=>P.reduce((a,x)=>a+(x.v[i]||0),0)));
   if(live&&!liveColored&&sum>0){setColors(tot);liveColored=true;legend()} // colours stay with each candidate after the first count
@@ -319,10 +339,22 @@ function render(){
     $('lead').textContent=sa>.5?`${a.c.name} has a majority`:`${a.c.name} leads; no one has a majority`;
     $('leadsub').textContent=sa>.5?'Above 50% avoids an April runoff.':`The top two go to an April 6 runoff unless someone passes 50%. ${b.c.name} is second, ${fmt(a.v-b.v)} votes back.`}
   else{$('leadav').innerHTML='';$('lead').textContent='Waiting for first results';$('leadsub').textContent='Votes for mayor, all candidates. A majority avoids an April runoff.'}
-  if(!live){const m=420+T,h=Math.floor(m/60)%12||12;$('clock').textContent=`${h}:${String(Math.floor(m%60)).padStart(2,'0')} ${m<720?'p.m.':'a.m.'}`;$('scrub').value=T;
-    $('upd').textContent=T>=318?'Includes late mail ballots counted after election night':T?`Replaying ${$('clock').textContent}`:'Polls close 7:00 p.m.'}
+  if(!live){$('clock').textContent=clockOf(T);$('scrub').value=T;
+    $('upd').textContent=T>=318?'Includes late mail ballots counted after election night':T?`Replaying ${$('clock').textContent}`:'Polls close 7:00 p.m.';
+    // replay: the last moment any precinct's count changed (first early votes at 7:15, each precinct's report, late mail ballots)
+    let lc=T>=318?318:T>=15?15:null;if(T<318)P.forEach(x=>{if(x.t<=T&&x.t>lc)lc=x.t});setStamp(lc==null?null:clockOf(lc),null)}
   paint();showSel();coalTick();
 }
+
+/* ---------- last updated ---------- */
+function clockOf(t){const m=420+Math.floor(t),h=Math.floor(m/60)%12||12;return`${h}:${String(m%60).padStart(2,'0')} ${m<720?'p.m.':'a.m.'}`}
+function chiTime(d){return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).replace(' AM',' a.m.').replace(' PM',' p.m.')}
+function setStamp(txt,at){const el=$('stamp'),old=$('lu').textContent;$('lu').textContent=txt||'–';stampAt=at;
+  el.classList.toggle('on',!!live);tickAgo();
+  if(txt&&old!=='–'&&old!==txt){el.classList.add('flash');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('flash')))}}
+function tickAgo(){let t='';if(stampAt){const m=Math.floor((Date.now()-stampAt)/60000);t=m<1?'· just now':m<60?`· ${m} minute${m>1?'s':''} ago`:`· ${Math.floor(m/60)} hr ${m%60} min ago`}
+  else if(!live&&$('lu').textContent!=='–')t='· replay time';$('ago').textContent=t}
+setInterval(tickAgo,20000);
 
 /* ---------- map ---------- */
 const STOPS=[[231,237,241],[65,182,230],[11,79,122]];
@@ -330,29 +362,55 @@ const ramp=t=>{const k=t<.5?0:1,u=t<.5?t*2:(t-.5)*2,a=STOPS[k],b=STOPS[k+1];retu
 function frac(x){const s=x.now;if(!s||!s.c)return 0;if(s.done)return 1;if(!live)return s.c/x.fin;const base=x.base||0;return base?Math.min(.95,s.c/base):.5}
 function fill(x){const s=x.now;if(!s||!s.c)return'var(--empty)';if(mode==='R')return ramp(frac(x));
   let bi=0;s.v.forEach((v,i)=>{if(v>s.v[bi])bi=i});return colorOf[CANDS[bi].id]}
+const lead=a=>{let bi=0;a.v.forEach((v,i)=>{if(v>a.v[bi])bi=i});return bi};
+function wfrac(a){if(!a||!a.c)return 0;if(a.done===a.n)return 1;return a.exp?Math.min(live?.95:1,a.c/a.exp):.5}
 function drawMap(){if(!view)return;const svg=$('map');svg.setAttribute('viewBox',`0 0 ${view.W} ${view.H.toFixed(0)}`);
-  svg.innerHTML=P.map((x,i)=>`<path data-i="${i}" d="${x.d}"/>`).join('');paint()}
-function paint(){for(const el of $('map').querySelectorAll('path')){const x=P[+el.dataset.i];el.style.fill=fill(x);el.classList.toggle('sel',sel===x)}}
+  svg.innerHTML=mode==='W'&&WARDS.length?WARDS.map((x,i)=>`<path class="wd" data-w="${i}" d="${x.d}"/>`).join('')+WARDS.map(x=>`<text x="${x.lx.toFixed(0)}" y="${x.ly.toFixed(0)}">${x.w}</text>`).join('')
+    :P.map((x,i)=>`<path data-i="${i}" d="${x.d}"/>`).join('');paint()}
+function paint(){for(const el of $('map').querySelectorAll('path')){
+    if(el.dataset.w){const x=WARDS[+el.dataset.w],a=WS.get(x.w);if(!a||!a.c){el.style.fill='var(--empty)';el.style.fillOpacity=''}else{el.style.fill=colorOf[CANDS[lead(a)].id];el.style.fillOpacity=(.3+.7*wfrac(a)).toFixed(2)}el.classList.toggle('sel',selW===x.w);continue}
+    const x=P[+el.dataset.i];el.style.fill=fill(x);el.classList.toggle('sel',sel===x)}
+  wardTable()}
+function wardTable(){const box=$('wt');if(mode!=='W'){box.hidden=true;return}box.hidden=false;
+  const rows=[...WS.values()].sort((a,b)=>a.w-b.w);
+  if(!rows.some(a=>a.c)){box.innerHTML=`<p class="note" style="padding:0 12px">${live&&!P.some(x=>x.live)?'Ward results appear once the Board posts precinct-level counts.':'No votes counted yet.'}</p>`;return}
+  box.innerHTML=`<table><thead><tr><th>Ward</th><th>Leading</th><th>Second</th><th class="n">Votes</th><th class="n">Precincts in</th></tr></thead><tbody>`+rows.map(a=>{
+    const o=CANDS.map((c,i)=>({c,v:a.v[i]})).sort((p,q)=>q.v-p.v),t=a.c||1;
+    return`<tr data-w="${a.w}"${selW===a.w?' class="sel"':''}><td><b>${a.w}</b></td>${a.c?`<td><span class="ld">${avatar(o[0].c.id)}${esc(o[0].c.name)} <b>${(o[0].v/t*100).toFixed(0)}%</b></span></td><td>${esc(o[1]?o[1].c.name:'')} ${o[1]?(o[1].v/t*100).toFixed(0)+'%':''}</td>`:'<td colspan="2" class="note">No votes yet</td>'}<td class="n">${fmt(a.c)}</td><td class="n">${a.done} of ${a.n}</td></tr>`}).join('')+'</tbody></table>'}
+$('wt').addEventListener('click',e=>{const tr=e.target.closest('tr[data-w]');if(tr)pickW(+tr.dataset.w)});
+function pickW(w){selW=w;sel=null;$('sw').value=w;fillP();paint();showSel()}
 function legend(){const top=Object.entries(colorOf).filter(([,c])=>c!=='var(--oth)').map(([id])=>CANDS.find(c=>c.id===id));
+  if(mode==='W'){$('leg').innerHTML=top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span>Colour shows the ward leader; paler wards have less of their vote counted.</span>`;return}
   $('leg').innerHTML=mode==='R'?`<span>No votes yet</span><span class="ramp"></span><span>All votes counted</span>`:
   top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span><i class="sw" style="background:var(--empty)"></i>No votes yet</span>`}
 const tip=$('tip');
 $('map').addEventListener('pointermove',e=>{const el=e.target.closest('path');if(!el){tip.style.display='none';return}
+  if(el.dataset.w){const w=WARDS[+el.dataset.w].w,a=WS.get(w)||{c:0,v:[],done:0,n:0},fb=$('map').parentElement.getBoundingClientRect(),bi=lead(a);
+    tip.innerHTML=`<b>Ward ${esc(w)}</b><br>${fmt(a.c)} votes counted<br>${a.done} of ${a.n} precincts fully reported${a.c?`<br>Leading: ${esc(CANDS[bi].name)}, ${(a.v[bi]/a.c*100).toFixed(1)}%`:''}`;
+    tip.style.display='block';tip.style.left=Math.max(0,Math.min(e.clientX-fb.left+12,fb.width-240))+'px';tip.style.top=(e.clientY-fb.top+14)+'px';return}
   const x=P[+el.dataset.i],s=x.now||{c:0,v:[]},fb=$('map').parentElement.getBoundingClientRect();let bi=0;s.v.forEach((v,i)=>{if(v>s.v[bi])bi=i});
   tip.innerHTML=`<b>Ward ${esc(x.w)}, precinct ${esc(x.p)}</b><br>${fmt(s.c)} votes counted${s.done?' · fully reported':''}${s.c?`<br>Leading: ${esc(CANDS[bi].name)}`:''}`;
   tip.style.display='block';tip.style.left=Math.max(0,Math.min(e.clientX-fb.left+12,fb.width-240))+'px';tip.style.top=(e.clientY-fb.top+14)+'px'});
 $('map').addEventListener('pointerleave',()=>tip.style.display='none');
-$('map').addEventListener('click',e=>{const el=e.target.closest('path');if(el)pick(P[+el.dataset.i])});
-function setMode(m){mode=m;$('mR').setAttribute('aria-pressed',m==='R');$('mL').setAttribute('aria-pressed',m==='L');legend();paint()}
-$('mR').onclick=()=>setMode('R');$('mL').onclick=()=>setMode('L');
+$('map').addEventListener('click',e=>{const el=e.target.closest('path');if(!el)return;if(el.dataset.w)pickW(WARDS[+el.dataset.w].w);else pick(P[+el.dataset.i])});
+function setMode(m){const redraw=(m==='W')!==(mode==='W');mode=m;for(const k of'RLW')$('m'+k).setAttribute('aria-pressed',m===k);
+  $('maph').textContent=m==='W'?'Every ward':'Every precinct';$('mapsub').textContent=m==='W'?'All 50 wards. Tap one, or a row in the table, for its count.':`All ${fmt(P.length)} precincts. Tap one for its count.`;
+  const W=m==='W';$('findh').textContent=W?'Find your ward':'Find your precinct';$('spbox').hidden=W;$('amsg').textContent='';
+  if(W&&sel){selW=sel.w;sel=null}else if(!W&&selW!=null&&!sel){selW=null;$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to follow its count.</p>'}
+  if(W&&selW==null)$('res').innerHTML='<p class="note">Choose a ward, or tap one on the map, to see its count.</p>';
+  legend();if(redraw)drawMap();else paint();showSel()}
+$('mR').onclick=()=>setMode('R');$('mL').onclick=()=>setMode('L');$('mW').onclick=()=>setMode('W');
 
 /* ---------- precinct lookup ---------- */
 function fillSelects(){const ws=[...new Set(P.map(x=>x.w))].sort((a,b)=>a-b);$('sw').innerHTML=ws.map(w=>`<option>${esc(w)}</option>`).join('');fillP()}
 function fillP(){const w=+$('sw').value;$('sp').innerHTML=P.filter(x=>x.w===w).sort((a,b)=>a.p-b.p).map(x=>`<option>${esc(x.p)}</option>`).join('')}
 $('sw').onchange=fillP;
-$('go').onclick=()=>pick(P.find(x=>x.w===+$('sw').value&&x.p===+$('sp').value));
-function pick(x){if(!x)return;sel=x;$('sw').value=x.w;fillP();$('sp').value=x.p;try{localStorage.setItem('chi-sel',x.w+'-'+x.p)}catch(e){}paint();showSel()}
-function showSel(){if(!sel)return;const s=sel.now||share(sel),tot=s.v.reduce((a,b)=>a+b,0)||1;
+$('go').onclick=()=>mode==='W'?pickW(+$('sw').value):pick(P.find(x=>x.w===+$('sw').value&&x.p===+$('sp').value));
+function pick(x){if(!x)return;sel=x;selW=null;$('sw').value=x.w;fillP();$('sp').value=x.p;try{localStorage.setItem('chi-sel',x.w+'-'+x.p)}catch(e){}paint();showSel()}
+function showSel(){if(selW!=null&&!sel){const a=WS.get(selW);if(!a)return;const tot=a.c||1,ord=CANDS.map((c,i)=>({c,v:a.v[i]||0})).sort((p,q)=>q.v-p.v);
+    $('res').innerHTML=`<p class="sub" style="margin:0">Ward ${esc(selW)} · ${a.done} of ${a.n} precincts fully reported</p><div class="big">${fmt(a.c)} <span style="font-size:18px;color:var(--mute)">votes counted</span></div>`+
+     ord.slice(0,5).map(o=>`<div class="row">${avatar(o.c.id)}<div class="nm">${esc(o.c.name)}</div><div class="bar"><div style="width:${(o.v/tot*100).toFixed(1)}%;background:${colorOf[o.c.id]}"></div></div><div class="v">${a.c?(o.v/tot*100).toFixed(1)+'%':'–'}<small>${fmt(o.v)}</small></div></div>`).join('');return}
+  if(!sel)return;const s=sel.now||share(sel),tot=s.v.reduce((a,b)=>a+b,0)||1;
   const ord=CANDS.map((c,i)=>({c,v:s.v[i]||0})).sort((a,b)=>b.v-a.v);
   $('res').innerHTML=`<p class="sub" style="margin:0">Ward ${esc(sel.w)}, precinct ${esc(sel.p)} · ${s.done?'fully reported':'still counting'}</p><div class="big">${fmt(s.c)} <span style="font-size:18px;color:var(--mute)">votes counted</span></div>`+
    ord.slice(0,5).map(o=>`<div class="row">${avatar(o.c.id)}<div class="nm">${esc(o.c.name)}</div><div class="bar"><div style="width:${(o.v/tot*100).toFixed(1)}%;background:${colorOf[o.c.id]}"></div></div><div class="v">${fmt(o.v)}</div></div>`).join('')}
@@ -360,8 +418,8 @@ $('af').addEventListener('submit',async e=>{e.preventDefault();const q=$('addr')
   try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-87.94,42.03,-87.52,41.64&q='+encodeURIComponent(q+', Chicago, IL'));
     if(!j.length){$('amsg').textContent='No match in Chicago. Check the street number and name.';return}
     const pt=[+j[0].lon,+j[0].lat],x=P.find(x=>contains(x,pt));
-    $('amsg').textContent=x?`That address is in ward ${x.w}, precinct ${x.p}.`:'That address is outside every Chicago precinct.';if(x)pick(x)}
-  catch(err){$('amsg').textContent='Address lookup is not available in this preview. It works on the published site. Pick your ward and precinct instead.'}});
+    $('amsg').textContent=x?(mode==='W'?`That address is in ward ${x.w}.`:`That address is in ward ${x.w}, precinct ${x.p}.`):'That address is outside every Chicago ward.';if(x){if(mode==='W')pickW(x.w);else pick(x)}}
+  catch(err){$('amsg').textContent=`Address lookup is not available in this preview. It works on the published site. Pick your ward${mode==='W'?'':' and precinct'} instead.`}});
 
 /* ---------- live feed ---------- */
 function applyLive(j){if(!Array.isArray(j.candidates))throw new Error('missing candidates');
@@ -371,7 +429,8 @@ function applyLive(j){if(!Array.isArray(j.candidates))throw new Error('missing c
   const cw=j.candidates.map(c=>+c.votes||0),cwSum=cw.reduce((a,b)=>a+b,0);
   live={expected:+j.expected||cwSum||1,citywide:cw,reporting:+j.precincts_reporting||0,total:+j.precincts_total||P.length};
   stop();$('ctl').hidden=true;$('mode').textContent=j.status==='test'?'Test feed':'Live';$('mode').classList.add('live');
-  $('upd').textContent='Updated '+(j.updated?new Date(j.updated).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'})+' Chicago time':'just now');
+  const at=j.updated?new Date(j.updated):new Date();$('upd').textContent='Refreshes about every minute';
+  setStamp(chiTime(at)+' CT',isNaN(at)?Date.now():+at);
   $('about').textContent='Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The share counted compares ballots counted with the expected turnout.';
   legend();render()}
 $('load').onclick=()=>{try{applyLive(JSON.parse($('snap').value));$('smsg').textContent='Snapshot loaded.'}catch(e){$('smsg').textContent='Could not read that JSON: '+e.message}};
@@ -452,7 +511,8 @@ $('reset').onclick=()=>{stop();T=0;render()};
     if(!DIMS.income.groups.length)$('coaltabs').hidden=true;
     $('credits').textContent=Object.values(PHOTOS).length?'Photos: '+Object.values(PHOTOS).map(p=>`${p.name}, ${p.artist} (${p.license})`).join('; ')+', via Wikimedia Commons.':'';
     $('about').textContent='Replay mode: every precinct\'s votes are the real Feb 28, 2023 first-round results. The order and timing in which precincts report is simulated, since the Board does not publish that history.';
-    project(P);drawMap();fillSelects();legend();
+    try{const g=await getJSON('data/wards-2023.json');WARDS=g.wards.map(([w,rings])=>({w,geo:decode(rings)}))}catch(e){WARDS=[];$('mW').hidden=true}
+    project(P,WARDS);drawMap();fillSelects();legend();
     try{const s=(localStorage.getItem('chi-sel')||'').split('-');if(s.length===2)pick(P.find(x=>x.w===+s[0]&&x.p===+s[1]))}catch(e){}
     T=150;render();
     if(location.hash!=='#replay')watch(d);
@@ -465,7 +525,8 @@ async function watch(d){ // switch from replay to the live feed as soon as it ha
   if(!switched){switched=true;
     try{const g=await getJSON('data/precincts-2025.json');P=g.precincts.map(([w,p,rings])=>({w,p,geo:decode(rings)}))}catch(e){P=P.map(({w,p,geo})=>({w,p,geo}))}
     const scale=566973/[...BASE23.values()].reduce((a,b)=>a+b,0);P.forEach(x=>{x.v=[];x.fin=0;x.base=(BASE23.get(x.w+'-'+x.p)||0)*scale});
-    project(P);sel=null;drawMap();fillSelects();$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to follow its count.</p>'}
+    try{const g=await getJSON('data/wards-2025.json');WARDS=g.wards.map(([w,rings])=>({w,geo:decode(rings)}))}catch(e){WARDS=[];if(mode==='W')setMode('R');$('mW').hidden=true}
+    project(P,WARDS);sel=null;selW=null;drawMap();fillSelects();$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to follow its count.</p>'}
   applyLive(j);setTimeout(poll,30000);
 }
 }

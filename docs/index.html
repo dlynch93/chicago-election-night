@@ -219,13 +219,13 @@ footer.band{border-top:0;padding-top:0}
   </div>
   <aside>
     <div class="card">
-      <h2 style="font-size:28px">Find your precinct</h2>
+      <h2 style="font-size:28px" id="findh">Find your precinct</h2>
       <form id="af"><label for="addr">Street address in Chicago</label>
       <input type="text" id="addr" placeholder="121 N LaSalle St" autocomplete="street-address"></form>
       <p class="msg" id="amsg"></p>
       <div class="two">
         <div><label for="sw">Ward</label><select id="sw" style="width:100%"></select></div>
-        <div><label for="sp">Precinct</label><select id="sp" style="width:100%"></select></div>
+        <div id="spbox"><label for="sp">Precinct</label><select id="sp" style="width:100%"></select></div>
         <button id="go">Show</button>
       </div>
       <div id="res"><p class="note">Choose a precinct, or tap one on the map, to follow its count.</p></div>
@@ -395,14 +395,17 @@ $('map').addEventListener('pointerleave',()=>tip.style.display='none');
 $('map').addEventListener('click',e=>{const el=e.target.closest('path');if(!el)return;if(el.dataset.w)pickW(WARDS[+el.dataset.w].w);else pick(P[+el.dataset.i])});
 function setMode(m){const redraw=(m==='W')!==(mode==='W');mode=m;for(const k of'RLW')$('m'+k).setAttribute('aria-pressed',m===k);
   $('maph').textContent=m==='W'?'Every ward':'Every precinct';$('mapsub').textContent=m==='W'?'All 50 wards. Tap one, or a row in the table, for its count.':`All ${fmt(P.length)} precincts. Tap one for its count.`;
-  legend();if(redraw)drawMap();else paint()}
+  const W=m==='W';$('findh').textContent=W?'Find your ward':'Find your precinct';$('spbox').hidden=W;$('amsg').textContent='';
+  if(W&&sel){selW=sel.w;sel=null}else if(!W&&selW!=null&&!sel){selW=null;$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to follow its count.</p>'}
+  if(W&&selW==null)$('res').innerHTML='<p class="note">Choose a ward, or tap one on the map, to see its count.</p>';
+  legend();if(redraw)drawMap();else paint();showSel()}
 $('mR').onclick=()=>setMode('R');$('mL').onclick=()=>setMode('L');$('mW').onclick=()=>setMode('W');
 
 /* ---------- precinct lookup ---------- */
 function fillSelects(){const ws=[...new Set(P.map(x=>x.w))].sort((a,b)=>a-b);$('sw').innerHTML=ws.map(w=>`<option>${esc(w)}</option>`).join('');fillP()}
 function fillP(){const w=+$('sw').value;$('sp').innerHTML=P.filter(x=>x.w===w).sort((a,b)=>a.p-b.p).map(x=>`<option>${esc(x.p)}</option>`).join('')}
 $('sw').onchange=fillP;
-$('go').onclick=()=>pick(P.find(x=>x.w===+$('sw').value&&x.p===+$('sp').value));
+$('go').onclick=()=>mode==='W'?pickW(+$('sw').value):pick(P.find(x=>x.w===+$('sw').value&&x.p===+$('sp').value));
 function pick(x){if(!x)return;sel=x;selW=null;$('sw').value=x.w;fillP();$('sp').value=x.p;try{localStorage.setItem('chi-sel',x.w+'-'+x.p)}catch(e){}paint();showSel()}
 function showSel(){if(selW!=null&&!sel){const a=WS.get(selW);if(!a)return;const tot=a.c||1,ord=CANDS.map((c,i)=>({c,v:a.v[i]||0})).sort((p,q)=>q.v-p.v);
     $('res').innerHTML=`<p class="sub" style="margin:0">Ward ${esc(selW)} · ${a.done} of ${a.n} precincts fully reported</p><div class="big">${fmt(a.c)} <span style="font-size:18px;color:var(--mute)">votes counted</span></div>`+
@@ -415,8 +418,8 @@ $('af').addEventListener('submit',async e=>{e.preventDefault();const q=$('addr')
   try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-87.94,42.03,-87.52,41.64&q='+encodeURIComponent(q+', Chicago, IL'));
     if(!j.length){$('amsg').textContent='No match in Chicago. Check the street number and name.';return}
     const pt=[+j[0].lon,+j[0].lat],x=P.find(x=>contains(x,pt));
-    $('amsg').textContent=x?`That address is in ward ${x.w}, precinct ${x.p}.`:'That address is outside every Chicago precinct.';if(x)pick(x)}
-  catch(err){$('amsg').textContent='Address lookup is not available in this preview. It works on the published site. Pick your ward and precinct instead.'}});
+    $('amsg').textContent=x?(mode==='W'?`That address is in ward ${x.w}.`:`That address is in ward ${x.w}, precinct ${x.p}.`):'That address is outside every Chicago ward.';if(x){if(mode==='W')pickW(x.w);else pick(x)}}
+  catch(err){$('amsg').textContent=`Address lookup is not available in this preview. It works on the published site. Pick your ward${mode==='W'?'':' and precinct'} instead.`}});
 
 /* ---------- live feed ---------- */
 function applyLive(j){if(!Array.isArray(j.candidates))throw new Error('missing candidates');

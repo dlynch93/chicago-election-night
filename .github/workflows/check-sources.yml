@@ -20,3 +20,9 @@ jobs:
       - env:
           URLS: ${{ inputs.urls }}
         run: python scripts/probe_board.py $URLS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-out
+          path: probe-out/
+          retention-days: 14

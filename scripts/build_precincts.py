@@ -8,7 +8,7 @@ from pathlib import Path
 
 URL = "https://data.cityofchicago.org/resource/i8fv-xe4b.geojson?$limit=5000"
 OUT = Path(__file__).resolve().parent.parent / "docs" / "data" / "precincts-2025.json"
-TOL = 0.00006  # degrees, roughly 5 metres
+TOL = 0.00006  # degrees, roughly 5 meters
 
 
 def dp(pts, tol):

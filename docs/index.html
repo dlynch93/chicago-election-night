@@ -25,7 +25,7 @@
 /* VOICE: a newsroom results desk, calm and exact, with civic pride.
    IDEA: the Chicago flag itself is the progress bar; the city map is every precinct, filling in as it reports.
    PICTURE: a large flag that fills left to right as votes are counted, beside the race standings with faces.
-   COLOUR and TYPE: flag white, flag blue #41b6e6 (ramp to deep #0b4f7a), flag red #e4002b as the one accent. Big Shoulders Display + Public Sans.
+   COLOR and TYPE: flag white, flag blue #41b6e6 (ramp to deep #0b4f7a), flag red #e4002b as the one accent. Big Shoulders Display + Public Sans.
    LAYOUT: slim navy bar (municipal Y, title, live pill, share) over a flag stripe and sticky section tabs; results desk: status kicker, headline, flag meter (the flag fills as votes are counted, the Y rides its edge), standings table with the runoff line; leader map beside it; replay bar; ward table with Find your precinct; coalitions; notes. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1824);--ink:light-dark(#0d1b26,#eef4f8);--mute:light-dark(#566673,#9fb2c0);--line:light-dark(#d9e3ea,#20384a);--panel:light-dark(#f3f8fb,#10243a);--blue:#41b6e6;--deep:light-dark(#0b4f7a,#7fd0f2);--red:#e4002b;--empty:light-dark(#e7edf1,#1b3145);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a37f,#00a888);--s4:light-dark(#8b5cd6,#9a6de6);--s5:light-dark(#d23f7a,#e0548c);--oth:light-dark(#a7b2bb,#5a6d7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -335,7 +335,7 @@ function render(){
     const s=x.now;a.n++;a.c+=s.c;if(s.done)a.done++;a.exp+=live?(x.base||0):x.fin;s.v.forEach((v,i)=>a.v[i]+=v)});
   if(live&&live.citywide){sum=live.citywide.reduce((a,b)=>a+b,0);live.citywide.forEach((v,i)=>tot[i]=v);done=live.reporting}
   if(!Object.keys(colorOf).length)setColors(CANDS.map((c,i)=>P.reduce((a,x)=>a+(x.v[i]||0),0)));
-  if(live&&!liveColored&&sum>0){setColors(tot);liveColored=true;legend()} // colours stay with each candidate after the first count
+  if(live&&!liveColored&&sum>0){setColors(tot);liveColored=true;legend()} // colors stay with each candidate after the first count
   const exp=live?live.expected:P.reduce((a,x)=>a+x.fin,0),pct=exp?Math.min(1,sum/exp):0;
   {const fp=(pct*100).toFixed(1)+'%';$('ftr').style.left=fp;$('fty').style.left=fp;$('ft').setAttribute('aria-label',`Chicago flag filled to ${(pct*100).toFixed(0)}% of the expected vote counted`)}
   $('pctv').textContent=(pct*100).toFixed(pct>0&&pct<.1?1:0)+'%';
@@ -394,9 +394,9 @@ function wardTable(){const box=$('wt');
 $('wt').addEventListener('click',e=>{const tr=e.target.closest('tr[data-w]');if(tr)pickW(+tr.dataset.w)});
 function pickW(w){selW=w;sel=null;$('sw').value=w;fillP();paint();showSel()}
 function legend(){const top=Object.entries(colorOf).filter(([,c])=>c!=='var(--oth)').map(([id])=>CANDS.find(c=>c.id===id));
-  if(mode==='W'){$('leg').innerHTML=top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span>Colour shows the ward leader; paler wards have less of their vote counted.</span>`;return}
+  if(mode==='W'){$('leg').innerHTML=top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span>Color shows the ward leader; paler wards have less of their vote counted.</span>`;return}
   $('leg').innerHTML=mode==='R'?`<span>No votes yet</span><span class="ramp"></span><span>All votes counted</span>`:
-  top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span><i class="sw" style="background:var(--empty)"></i>No votes yet</span><span>Deeper colour, wider lead</span>`}
+  top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span><i class="sw" style="background:var(--empty)"></i>No votes yet</span><span>Deeper color, wider lead</span>`}
 const tip=$('tip');
 $('map').addEventListener('pointermove',e=>{const el=e.target.closest('path');if(!el){tip.style.display='none';return}
   if(el.dataset.w){const w=WARDS[+el.dataset.w].w,a=WS.get(w)||{c:0,v:[],done:0,n:0},fb=$('map').parentElement.getBoundingClientRect(),bi=lead(a);
@@ -408,7 +408,7 @@ $('map').addEventListener('pointermove',e=>{const el=e.target.closest('path');if
 $('map').addEventListener('pointerleave',()=>tip.style.display='none');
 $('map').addEventListener('click',e=>{const el=e.target.closest('path');if(!el)return;if(el.dataset.w)pickW(WARDS[+el.dataset.w].w);else pick(P[+el.dataset.i])});
 function setMode(m){const redraw=(m==='W')!==(mode==='W');mode=m;for(const k of'RLW')$('m'+k).setAttribute('aria-pressed',m===k);
-  $('maph').textContent=m==='R'?'How much is counted':"Who's leading where";$('mapsub').textContent=m==='W'?'All 50 wards, shaded by their leader. Tap one for its count.':m==='R'?`All ${fmt(P.length)} precincts, darker as more of their vote is counted.`:`All ${fmt(P.length)} precincts, shaded by their leader; deeper colour means a wider lead. Tap one for its count.`;
+  $('maph').textContent=m==='R'?'How much is counted':"Who's leading where";$('mapsub').textContent=m==='W'?'All 50 wards, shaded by their leader. Tap one for its count.':m==='R'?`All ${fmt(P.length)} precincts, darker as more of their vote is counted.`:`All ${fmt(P.length)} precincts, shaded by their leader; deeper color means a wider lead. Tap one for its count.`;
   const W=m==='W';$('findh').textContent=W?'Find your ward':'Find your precinct';$('spbox').hidden=W;$('amsg').textContent='';
   if(W&&sel){selW=sel.w;sel=null}else if(!W&&selW!=null&&!sel){selW=null;$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to follow its count.</p>'}
   if(W&&selW==null)$('res').innerHTML='<p class="note">Choose a ward, or tap one on the map, to see its count.</p>';
@@ -472,7 +472,7 @@ function coalition(D){
   for(let it=0;it<120;it++){num=CANDS.map(()=>Array(G).fill(0));
     rows.forEach((r,k)=>{const w=W[k];for(let c=0;c<nc;c++){const v=r.v[c];if(!v)continue;const bc=B[c];let den=0;for(let j=0;j<G;j++)den+=bc[j]*w[j];den=den||1e-12;for(let j=0;j<G;j++)num[c][j]+=v*bc[j]*w[j]/den}});
     for(let j=0;j<G;j++){let s=0;for(let c=0;c<nc;c++)s+=num[c][j];s=s||1;for(let c=0;c<nc;c++)B[c][j]=num[c][j]/s}
-    if(D.ordered)for(let c=0;c<nc;c++){const b=B[c];B[c]=b.map((v,j)=>{const L=b[Math.max(0,j-1)],R=b[Math.min(G-1,j+1)];return .25*L+.5*v+.25*R})} // smoothed EM: neighbouring brackets vote alike
+    if(D.ordered)for(let c=0;c<nc;c++){const b=B[c];B[c]=b.map((v,j)=>{const L=b[Math.max(0,j-1)],R=b[Math.min(G-1,j+1)];return .25*L+.5*v+.25*R})} // smoothed EM: neighboring brackets vote alike
   }
   return{B,num,T,n:rows.length}}
 const BANDS={race:{rows:[[0],[1],[2],[3]],labels:['White voters','Black voters','Hispanic voters','Asian American and other voters'],faint:[3]},

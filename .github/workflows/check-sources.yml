@@ -8,6 +8,10 @@ on:
       urls:
         description: "Extra addresses to check (space separated, optional)"
         default: ""
+      dump:
+        description: "Also print every saved response into the log (base64 tar.gz)"
+        type: boolean
+        default: false
 
 jobs:
   probe:
@@ -20,6 +24,12 @@ jobs:
       - env:
           URLS: ${{ inputs.urls }}
         run: python scripts/probe_board.py $URLS
+      - if: inputs.dump
+        run: |
+          echo "----BEGIN PROBE DUMP----"
+          tar czf - probe-out | base64 -w 0
+          echo
+          echo "----END PROBE DUMP----"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

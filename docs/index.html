@@ -445,7 +445,7 @@ function applyLive(j){if(!Array.isArray(j.candidates))throw new Error('missing c
   stop();$('ctl').hidden=true;$('mode').textContent=j.status==='test'?'Test feed':'Live';$('mode').classList.add('live');
   const at=j.updated?new Date(j.updated):new Date();$('upd').textContent='Refreshes about every minute';
   setStamp(chiTime(at)+' CT',isNaN(at)?Date.now():+at);
-  $('about').textContent='Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The share counted compares ballots counted with the expected turnout.';
+  $('about').textContent=j.manual?'Citywide totals were entered by hand from the Board of Election Commissioners\' latest announcement while its results files could not be read. Ward and precinct numbers may lag. The share counted compares ballots counted with the expected turnout.':'Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The share counted compares ballots counted with the expected turnout.';
   legend();render()}
 $('load').onclick=()=>{try{applyLive(JSON.parse($('snap').value));$('smsg').textContent='Snapshot loaded.'}catch(e){$('smsg').textContent='Could not read that JSON: '+e.message}};
 async function poll(){try{const j=await getJSON('results.json?t='+Date.now());if(j.status==='live'||j.status==='test')applyLive(j)}catch(e){}setTimeout(poll,30000)}

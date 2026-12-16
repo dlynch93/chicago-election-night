@@ -1,0 +1,69 @@
+name: Enter results by hand
+
+# Backstop if the Board's results files can't be read on election night.
+# Type the latest citywide numbers (from the Board's site, a briefing or TV) and
+# they replace the Board's files on the page until you switch them off.
+# Works from the GitHub phone app too: Actions > Enter results by hand > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      votes:
+        description: "Votes, e.g. Johnson 81234, Giannoulias 79012, Mendoza 40210 (leave empty with 'off')"
+        default: ""
+      reporting:
+        description: "Precincts reported"
+        default: ""
+      ballots:
+        description: "Ballots cast (optional)"
+        default: ""
+      note:
+        description: "Where the numbers came from (optional)"
+        default: ""
+      off:
+        description: "Switch hand-entered results off and go back to the Board's files"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manual-results
+  cancel-in-progress: false
+
+jobs:
+  enter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Save the numbers
+        env:
+          VOTES: ${{ inputs.votes }}
+          REPORTING: ${{ inputs.reporting }}
+          BALLOTS: ${{ inputs.ballots }}
+          NOTE: ${{ inputs.note }}
+          OFF: ${{ inputs.off }}
+        run: |
+          if [ "$OFF" = true ]; then
+            python scripts/enter_results.py --off
+          else
+            args=(--votes "$VOTES" --note "$NOTE")
+            [ -n "$REPORTING" ] && args+=(--reporting "$REPORTING")
+            [ -n "$BALLOTS" ] && args+=(--ballots "$BALLOTS")
+            python scripts/enter_results.py "${args[@]}"
+          fi
+      - name: Publish now
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # if the election-night workflow is running it picks this up within a minute;
+          # publish right away too so the page doesn't wait for it
+          python scripts/fetch_results.py --mode live || echo "publish will happen on the next election-night cycle"
+          git add manual-results.json docs/results.json
+          git diff --cached --quiet || git commit -q -m "Results entered by hand $(TZ=America/Chicago date +%-I:%M%p)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

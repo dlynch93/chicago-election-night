@@ -82,6 +82,86 @@ def tables(fragment):
     return out
 
 
+def find_election(match):
+    """Election id from the results index, by a label such as "2027 Municipal General"."""
+    s = Session(0)
+    page = s._open(BASE + "/elections/results")
+    for eid, label in re.findall(r'<option value="/elections/results/(\d+)"[^>]*>([^<]*)', page):
+        if match.lower() in html.unescape(label).lower():
+            return eid
+    raise LookupError("no election matching %r on the results index yet" % match)
+
+
+def parse_ward_tables(fragment):
+    """Results for every ward from the 'ALL wards' response.
+
+    Returns (citywide, precincts) where citywide is [(name, votes)] from the first
+    table, and precincts maps (ward, precinct) -> {"votes": {name: votes}, "total": n}.
+    """
+    city, prec = [], {}
+    parts = re.split(r"<h\d[^>]*>\s*Ward\s+(\d+)\s*</h\d>", fragment)
+    for i, part in enumerate(parts):
+        ward = int(parts[i - 1]) if i % 2 == 0 and i > 0 else None
+        if i % 2 == 1:
+            continue
+        for t in tables(part):
+            if not t:
+                continue
+            head = t[0]
+            names = [(j, h) for j, h in enumerate(head) if h and h != "%" and h.lower() not in ("precinct", "total votes", "total voters", "ward")]
+            if ward is None:
+                if head and head[0].lower().startswith("total") and len(t) > 1 and not city:
+                    city = [(h, _num(t[1][j])) for j, h in names if j < len(t[1])]
+                continue
+            for r in t[1:]:
+                if not r or not r[0].strip().isdigit():
+                    continue
+                prec[(ward, int(r[0]))] = {"votes": {h: _num(r[j]) for j, h in names if j < len(r)},
+                                           "total": _num(r[1]) if len(r) > 1 else 0}
+    return city, prec
+
+
+def _num(s):
+    s = (s or "").replace(",", "").strip()
+    return int(s) if s.isdigit() else 0
+
+
+def fetch(src, cfg):
+    """Adapter: {"type": "board_site", "election_id": "241" or "election_match": "2027 Municipal General",
+    "contest_id": "11" (optional; found by contest_match otherwise)}. Precinct results for every ward,
+    from one request. "file" reads a saved AJAX response instead (tests)."""
+    from .common import pick_contest, snapshot
+    want = src.get("contest_match") or cfg.get("contest_match", "MAYOR")
+    if src.get("file"):
+        raw = open(src["file"], encoding="utf-8").read()
+        name = src.get("contest_name", want.title())
+    else:
+        eid = src.get("election_id") or find_election(src["election_match"])
+        s = Session(eid)
+        s.load()
+        contests = s.contests()
+        cid = src.get("contest_id")
+        if not cid:
+            i = pick_contest([t for _, t in contests], want)
+            if i is None:
+                raise LookupError("no contest matching %r on %s" % (want, s.url))
+            cid = contests[i][0]
+        name = next((t for v, t in contests if v == str(cid)), want)
+        s.post("contest", contest=str(cid))
+        _, raw = s.post("submit", contest=str(cid))
+    cmds = json.loads(raw)
+    frag = "".join(c.get("data") for c in cmds if isinstance(c, dict) and isinstance(c.get("data"), str))
+    city, prec = parse_ward_tables(frag)
+    if not prec:
+        raise LookupError("no precinct tables in the results page response")
+    if not city:  # sum the precincts if the citywide table is missing
+        order = list(next(iter(prec.values()))["votes"])
+        city = [(n, sum(p["votes"].get(n, 0) for p in prec.values())) for n in order]
+    precincts = {k: {"votes": v["votes"], "reported": v["total"] > 0} for k, v in prec.items()}
+    cands = [{"name": n, "votes": v, "number": i + 1} for i, (n, v) in enumerate(city)]
+    return snapshot(name, cands, sum(1 for p in precincts.values() if p["reported"]), len(precincts), None, None, precincts)
+
+
 if __name__ == "__main__":  # probe: python scripts/adapters/board_site.py 241 [contest] [ward]
     import sys
     from pathlib import Path

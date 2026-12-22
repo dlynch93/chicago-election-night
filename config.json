@@ -1,8 +1,56 @@
 {
-  "summary_url": "https://chicagoelections.gov/ap/summary.txt",
-  "test_summary_url": "https://chicagoelections.gov/results/ap/summary.txt",
-  "precinct_url": "",
   "contest_match": "MAYOR",
   "expected_ballots": 565000,
-  "roster_year": "2027"
+  "roster_year": "2027",
+  "sources": {
+    "live": {
+      "citywide": [
+        {
+          "type": "board_ap",
+          "url": "https://chicagoelections.gov/ap/"
+        },
+        {
+          "type": "board_pdf",
+          "url": "https://results.chicagoelections.gov/results/Summary%20Report%20%282%20Column%29.pdf"
+        }
+      ],
+      "precincts": [
+        {
+          "type": "board_site",
+          "election_match": "2027 Municipal General",
+          "every": 5
+        }
+      ]
+    },
+    "test": {
+      "citywide": [
+        {
+          "type": "board_ap",
+          "url": "https://chicagoelections.gov/ap/"
+        },
+        {
+          "type": "board_pdf",
+          "url": "https://results.chicagoelections.gov/results/Summary%20Report%20%282%20Column%29.pdf"
+        }
+      ],
+      "precincts": [
+        {
+          "type": "board_site",
+          "election_match": "2027 Municipal General",
+          "every": 5
+        }
+      ]
+    },
+    "board-2023": {
+      "roster_year": "2023",
+      "citywide": [],
+      "precincts": [
+        {
+          "type": "board_site",
+          "election_id": "241",
+          "contest_id": "11"
+        }
+      ]
+    }
+  }
 }

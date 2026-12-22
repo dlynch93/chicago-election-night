@@ -8,6 +8,13 @@ on:
       urls:
         description: "Extra addresses to check (space separated, optional)"
         default: ""
+      site:
+        description: "Also try the results page form: election id, contest id, ward (e.g. 241 11 1)"
+        default: ""
+      dump:
+        description: "Also print every saved response into the log (base64 tar.gz)"
+        type: boolean
+        default: false
 
 jobs:
   probe:
@@ -17,6 +24,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Read the Board's current Summary Report PDF
+        run: python scripts/adapters/board_pdf.py "https://results.chicagoelections.gov/results/Summary%20Report%20%282%20Column%29.pdf" 12 || true
+      - name: Read every precinct from the Board's 2023 mayoral results page
+        run: |
+          python scripts/fetch_results.py --mode board-2023 --out /tmp/board-2023.json -v || true
+          python -c "import json; d=json.load(open('/tmp/board-2023.json')); print(d['precincts_reporting'], 'of', d['precincts_total'], 'precincts;', ', '.join('%s %s' % (c['name'], format(c['votes'], ',')) for c in d['candidates']))" || true
       - env:
           URLS: ${{ inputs.urls }}
         run: python scripts/probe_board.py $URLS
+      - if: inputs.site
+        run: python scripts/adapters/board_site.py ${{ inputs.site }} || true
+      - if: inputs.dump
+        run: |
+          echo "----BEGIN PROBE DUMP----"
+          tar czf - probe-out | base64 -w 0
+          echo
+          echo "----END PROBE DUMP----"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-out
+          path: probe-out/
+          retention-days: 14

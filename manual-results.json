@@ -1,0 +1,5 @@
+{
+ "active": false,
+ "note": "Hand-entered totals go here (Actions > Enter results by hand). Only used while active is true.",
+ "candidates": []
+}

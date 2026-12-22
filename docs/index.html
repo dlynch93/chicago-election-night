@@ -496,7 +496,7 @@ function applyLive(j){if(!Array.isArray(j.candidates))throw new Error('missing c
   $('mode').textContent=j.status==='test'?'Test feed':'Live';$('mode').classList.add('live');
   const at=j.updated?new Date(j.updated):new Date();$('upd').textContent='Refreshes about every minute';
   setStamp(chiTime(at)+' CT',isNaN(at)?Date.now():+at);
-  $('about').textContent='Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The expected vote is an estimate: about 565,000, based on the 564,495 votes cast for mayor in 2023.';
+  $('about').textContent=j.manual?'Citywide totals were entered by hand from the Board of Election Commissioners\' latest announcement while its results files could not be read. Ward and precinct numbers may lag. The expected vote is an estimate: about 565,000, based on the 564,495 votes cast for mayor in 2023.':'Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The expected vote is an estimate: about 565,000, based on the 564,495 votes cast for mayor in 2023.';
   legend();render();showLive()}
 $('tool').hidden=location.hash!=='#snapshot';
 $('load').onclick=()=>{try{applyLive(JSON.parse($('snap').value));$('smsg').textContent='Snapshot loaded.'}catch(e){$('smsg').textContent='Could not read that JSON: '+e.message}};

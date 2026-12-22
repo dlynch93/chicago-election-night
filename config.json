@@ -3,6 +3,6 @@
   "test_summary_url": "https://chicagoelections.gov/results/ap/summary.txt",
   "precinct_url": "",
   "contest_match": "MAYOR",
-  "expected_ballots": 600000,
+  "expected_ballots": 565000,
   "roster_year": "2027"
 }

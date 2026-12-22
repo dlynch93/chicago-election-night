@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Chicago Mayor: Live Election Night Results">
 <meta name="twitter:description" content="Live results for the Feb. 23, 2027 Chicago mayoral election: citywide count, all 1,291 precincts mapped as they report, precinct lookup by address, and a coalition tracker. Presented by The New Chicagoan.">
 <meta name="twitter:image" content="https://dlynch93.github.io/chicago-election-night/img/share-card.png">
-<meta name="claude:search" content="An election night results dashboard for the Chicago mayoral race. A Chicago flag fills from left to right as the share of votes counted rises, a map shades every precinct by how much of its vote is in, and a lookup shows one precinct's live count. Candidate rows carry headshots, and it can replay the 2023 election night for testing, like a newsroom results tracker.">
+<meta name="claude:search" content="A results dashboard for the 2027 Chicago mayoral race. Before election day it counts down to the close of polls and lists the candidates. On election night a Chicago flag fills from left to right as votes are counted, above the citywide standings. A precinct map, ward table, address lookup and coalition chart follow when precinct results arrive, and the 2023 results can be browsed, like a newsroom results tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Playfair+Display:ital,wght@1,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@
    IDEA: the Chicago flag itself is the progress bar; the city map is every precinct, filling in as it reports.
    PICTURE: a large flag that fills left to right as votes are counted, beside the race standings with faces.
    COLOR and TYPE: flag white, flag blue #41b6e6 (ramp to deep #0b4f7a), flag red #e4002b as the one accent. Big Shoulders Display + Public Sans.
-   LAYOUT: slim navy bar (municipal Y, title, live pill, share) over a flag stripe and sticky section tabs; results desk: status kicker, headline, flag meter (the flag fills as votes are counted, the Y rides its edge), standings table with the runoff line; leader map beside it; replay bar; ward table with Find your precinct; coalitions; notes. */
+   LAYOUT: slim navy bar (municipal Y, title, live pill, share) over a flag stripe and sticky section tabs. Three views, set on body[data-view]: pre = countdown, candidates, link to 2023; night = citywide standings at full width under the flag meter (the flag is the whole expected vote, the Y rides its edge); map = standings with the leader map beside them, ward table with Find your precinct, coalitions. body.lv marks live numbers; without it the map view shows the 2023 results. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1824);--ink:light-dark(#0d1b26,#eef4f8);--mute:light-dark(#566673,#9fb2c0);--line:light-dark(#d9e3ea,#20384a);--panel:light-dark(#f3f8fb,#10243a);--blue:#41b6e6;--deep:light-dark(#0b4f7a,#7fd0f2);--red:#e4002b;--empty:light-dark(#e7edf1,#1b3145);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a37f,#00a888);--s4:light-dark(#8b5cd6,#9a6de6);--s5:light-dark(#d23f7a,#e0548c);--oth:light-dark(#a7b2bb,#5a6d7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -53,14 +53,10 @@ header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-co
 .row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:14px;background:var(--empty);border-radius:0 4px 4px 0}.bar>div{height:100%;border-radius:0 4px 4px 0;transition:width .4s}
 .row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.row small{display:block;color:var(--mute);font-size:13px}
-.ctl{background:var(--panel);border-block:1px solid var(--line);padding:14px max(5vw,16px)}
-.ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 button,select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer}
 button.pri{background:var(--deep);color:var(--bg);border-color:transparent;font-weight:700;min-width:96px}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-#clock{font-family:"Big Shoulders Display",sans-serif;font-size:28px;font-weight:700;min-width:5.6em;white-space:nowrap}
-#scrub{flex:1 1 220px;accent-color:var(--deep);height:44px}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0 10px}
 .seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--deep);color:var(--bg);font-weight:700}
@@ -178,52 +174,106 @@ footer.band{border-top:0;padding-top:0}
 #shm a:hover,#shm button:hover,#shm a:focus-visible,#shm button:focus-visible{background:#e8f5fc}
 #shm svg{width:18px;height:18px;flex:none}#shm hr{border:0;border-top:1px solid #d9e3ea;margin:4px 6px}
 #shm .ok{font-size:13px;color:#0b4f7a;padding:2px 12px 6px;margin:0}#shm .ok:empty{display:none}
+
+/* ---------- views: pre (until the first votes), night (citywide only), map (precincts in, or the 2023 results) ---------- */
+body:not(.lv) [data-l="1"],body.lv [data-l="0"]{display:none!important}body[data-view=load] footer{visibility:hidden}
+body[data-view=pre] [data-v]:not([data-v~=pre]),body[data-view=night] [data-v]:not([data-v~=night]),body[data-view=map] [data-v]:not([data-v~=map]){display:none!important}
+/* one left edge for the bar, the tabs and the page */
+.top,nav.tabs{padding-inline:max(5vw,16px)}nav.tabs a[href="#count"],nav.tabs a[href="#results"]{margin-left:-12px}
+.pre-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.pre-hero h2{font-size:clamp(36px,5vw,60px);margin:0}
+.cd{display:flex;gap:clamp(18px,3.4vw,44px);margin:26px 0 6px}
+.cd[hidden]{display:none}
+.cd b{display:block;font:800 clamp(64px,10.5vw,132px)/.88 "Big Shoulders Display","Arial Narrow",sans-serif;color:var(--deep);font-variant-numeric:tabular-nums}
+.cd span{color:var(--mute);font-size:15px;font-weight:600}
+.plan{list-style:none;margin:0;padding:0}.plan li{display:grid;grid-template-columns:8.2em minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.plan li:first-child{border-top:2px solid var(--ink)}.plan b{white-space:nowrap;font-variant-numeric:tabular-nums}.plan span{color:var(--mute)}
+.pre-hero h3{font-size:18px;margin:6px 0 12px}
+.wait{margin-top:30px}.wait .ft{margin-left:28px}.wait p{margin:14px 0 0;color:var(--mute);font-size:14px}
+.field{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:28px 14px;list-style:none;margin:22px 0 0;padding:0;text-align:center}
+.field li{font-weight:600;font-size:15px;line-height:1.25}.field .av{width:92px;height:92px;border-width:3px;margin:0 auto 10px;--c:var(--blue)!important}
+.again{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px 56px;align-items:center}
+.again svg{width:100%;height:auto;max-height:330px;display:block}.again path{stroke:var(--panel);stroke-width:.35;vector-effect:non-scaling-stroke}
+.again button{margin-top:8px}
+.rp{background:light-dark(#d6effa,#16405e);font-size:15px;padding:10px max(5vw,16px)}.rp .wrap{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;justify-content:space-between}
+.rp button{border:0;background:none;padding:0;min-height:40px;color:var(--deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+/* election night: the citywide count takes the full width */
+body[data-view=night] .desk{grid-template-columns:minmax(0,1fr)}
+@media(min-width:861px){body[data-view=night] .hd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 56px;align-items:end}
+ body[data-view=night] .hd .kick{grid-column:1/-1}body[data-view=night] .desk h2.hl{font-size:clamp(40px,5vw,62px)}body[data-view=night] .hd .dek{margin:0 0 4px}
+ body[data-view=night] .status{margin-top:22px}body[data-view=night] .ft{height:64px}body[data-view=night] .ft .yy{width:74px;height:74px}body[data-view=night] .ft .s{width:28px;height:28px}
+ body[data-view=night] .res .barc{width:52%}body[data-view=night] .res .bar{height:22px}body[data-view=night] .res .av{width:52px;height:52px}body[data-view=night] .res .cand{font-size:18px}body[data-view=night] .res .pc{font-size:22px}body[data-view=night] .res tr.first .pc{font-size:28px}}
+.notes2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin-top:26px}.notes2 .callout{margin:0}.notes2 .callout.b{border-color:var(--blue)}
+.fx{display:flex;justify-content:space-between;gap:12px;margin:12px 26px 0 0;font-size:13px;color:var(--mute)}.fx span:last-child{text-align:right}
+.field a{color:inherit;text-decoration:none;display:block}.field a:hover span:last-child{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}.field a:hover .av{border-color:var(--red)}
+@media(max-width:640px){.field a{display:flex;align-items:center;gap:10px;min-height:52px}}
+.wt .ph{display:none}.al{flex:none;border-radius:50%}
+@media(max-width:1000px){.field{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:860px){.pre-hero,.notes2,.again{grid-template-columns:minmax(0,1fr)}.again svg{max-height:260px}}
+@media(max-width:640px){.field{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;text-align:left}.field li{display:flex;align-items:center;gap:10px}.field .av{width:52px;height:52px;margin:0}
+ .wt .dk{display:none}.wt .ph{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:2px}.wt td{vertical-align:top}.wt th,.wt td{padding:9px 8px}.wt td.w2{white-space:normal}
+ .res .pb{width:100%;height:8px}.res .cand>div{flex:1}}
+@media(max-width:700px){.top .wrap{flex-wrap:nowrap}.top .shr{margin-left:0}.top #mode{order:0;margin-left:auto;padding:3px 10px;font-size:12px}}
+@media(max-width:350px){.top .seal{display:none}}
 </style>
 </head>
-<body>
+<body data-view="load">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dev" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#0b4f7a" stroke-width="2.4"/><path d="M12 22V12.4M12 12.4 4.95 5.3M12 12.4l7.05-7.1" fill="none" stroke="#0b4f7a" stroke-width="2.4" stroke-linecap="butt"/></symbol></svg>
 <header class="top"><div class="wrap">
   <svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 22.6V12.4M12 12.4 4.5 4.9M12 12.4l7.5-7.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
   <h1>Chicago Mayor</h1><span class="dt">Municipal general election · Feb. 23, 2027</span><span class="sp"></span>
-  <span id="upd">Loading results…</span><span class="pill" id="mode">Replay · Feb 28, 2023</span>
+  <span id="upd" data-l="1">Loading results…</span><span class="pill" id="mode">2023 results</span>
   <button class="shr" id="shb" aria-haspopup="true" aria-expanded="false" aria-controls="shm" aria-label="Share this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>Share</span></button>
 </div></header>
 <div class="stripe" aria-hidden="true"></div>
-<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#results" class="on">Results</a><a href="#maph">Map</a><a href="#wards">Wards</a><a href="#coalh">Coalitions</a><a href="#findh">Find your precinct</a></div></nav>
+<nav class="tabs" aria-label="Sections" data-v="pre map"><div class="wrap"><a href="#count" class="on" data-v="pre">Countdown</a><a href="#field" data-v="pre">Candidates</a><a href="#last-time" data-v="pre">2023 results</a><a href="#results" class="on" data-v="map">Results</a><a href="#maph" data-v="map">Map</a><a href="#wards" data-v="map">Wards</a><a href="#coalh" data-v="map">Coalitions</a><a href="#findh" data-v="map">Find your precinct</a></div></nav>
 
-<section class="band" id="results" style="padding-top:28px"><div class="wrap desk">
+<section class="band" id="count" data-v="pre" style="padding-top:36px"><div class="wrap">
+  <div class="pre-hero"><div>
+    <p class="kick">Tuesday, Feb. 23, 2027</p>
+    <h2 id="preh">Chicago votes for mayor</h2>
+    <div class="cd" id="cd" role="timer" aria-label="Time until polls close"><div><b id="cdd">–</b><span>days</span></div><div><b id="cdh">–</b><span>hours</span></div><div><b id="cdm">–</b><span>minutes</span></div></div>
+    <p class="dek" id="pred" style="margin-bottom:0">until polls close at 7 p.m. Live results start here soon after.</p>
+  </div><div id="plan"><h3>How election night will go</h3>
+    <ol class="plan"><li><b>7 p.m.</b><span>Polls close across the city.</span></li><li><b>About 7:15 p.m.</b><span>First citywide totals, then updates through the night.</span></li><li><b>Later</b><span>Precinct results fill in the map, the wards and the coalitions. The Board releases them after election night.</span></li><li><b>April 6</b><span>Runoff between the top two, unless someone wins more than 50%.</span></li></ol></div></div>
+  <div class="wait"><div class="ft" id="ft0" role="img" aria-label="Empty Chicago flag, waiting for the first votes"></div><p>The flag fills from left to right as votes are counted. A full flag is about 565,000 votes, based on the 564,495 cast for mayor in 2023.</p></div>
+</div></section>
+<section class="band" id="field" data-v="pre" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>The candidates</h2><p class="sub">In alphabetical order, as of Dec. 22. Tap a candidate to visit their campaign site. Some still face petition challenges, so the final ballot could change.</p>
+  <ul class="field" id="fl"></ul>
+</div></section>
+<section class="band" id="last-time" data-v="pre" style="background:var(--panel);border-top:1px solid var(--line)"><div class="wrap again"><div>
+  <h2>How Chicago voted in 2023</h2><p class="dek">See who led in all 1,291 precincts and 50 wards in the last mayoral first round, on Feb. 28, 2023, and look up your own precinct.</p>
+  <button class="pri" id="goreplay">See the 2023 results</button></div><svg id="mini" role="img" aria-label="Map of Chicago precincts colored by their 2023 first-round leader"></svg></div></section>
+<div class="rp" data-v="map" id="rp"><div class="wrap"><span><b>You're looking at the 2023 election.</b> These are the final first-round results.</span><button id="back">Back to the 2027 race</button></div></div>
+<section class="band" id="results" data-v="night map" style="padding-top:28px"><div class="wrap desk">
   <div>
-    <p class="kick" id="kick">Loading</p>
+    <div class="hd"><p class="kick" id="kick">Loading</p>
     <h2 class="hl" id="lead">Waiting for first results</h2>
-    <p class="dek" id="leadsub">Votes for mayor, all candidates. A majority avoids an April runoff.</p>
+    <p class="dek" id="leadsub">Votes for mayor, all candidates. A majority avoids an April runoff.</p></div>
     <div class="status">
-      <div class="lab"><span>Est. <b id="pctv">0%</b> of expected vote counted · <b id="bc">0</b> ballots · <b id="pr">0</b> of <b id="pt">0</b> precincts fully in</span>
-        <span class="stamp" id="stamp" role="status"><i class="dot" aria-hidden="true"></i><span>Last updated <b id="lu">–</b> <span class="ago" id="ago"></span></span></span></div>
+      <div class="lab"><span data-l="1"><b id="bc">0</b> votes counted, <b id="pctv">about 0%</b> of the expected vote</span><span data-l="0"><b id="fin"></b> votes for mayor, from all <b id="pt">0</b> precincts</span>
+        <span class="stamp" id="stamp" role="status" data-l="1"><i class="dot" aria-hidden="true"></i><span>Last updated <b id="lu">–</b> <span class="ago" id="ago"></span></span></span></div>
       <div class="ft" id="ft" role="img" aria-label="Chicago flag filled to the share of votes counted"></div>
+      <div class="fx" data-l="1"><span><b id="pr">0</b> of <b id="prt">0</b> precincts fully in</span><span>Full flag: about <b id="ex"></b> votes, based on 2023 turnout</span></div>
     </div>
     <table class="res"><thead><tr><th>Candidate</th><th class="barc"><span class="sr">Share</span></th><th class="n vt">Votes</th><th class="n">Pct.</th></tr></thead><tbody id="rows"></tbody></table>
     <button class="more" id="more" hidden></button>
+    <div class="notes2" data-v="night"><div class="callout b"><b>The precinct map comes later.</b> The Board releases precinct results after election night. The map, the ward table and the coalitions will appear here when it does.</div><div class="callout"><b>How Chicago picks a mayor.</b> A candidate who wins more than 50% is elected. Otherwise the top two meet in a runoff on April 6.</div></div>
   </div>
-  <div>
-    <h2 id="maph">Who's leading where</h2>
+  <div data-v="map">
+    <h2 id="maph">Who led where</h2>
     <p class="sub" id="mapsub">All 1,291 precincts, shaded by their leader. Tap one for its count.</p>
-    <div class="seg" role="group" aria-label="Map view"><button id="mL" aria-pressed="true">Leader</button><button id="mR" aria-pressed="false">Share counted</button><button id="mW" aria-pressed="false">By ward</button></div>
+    <div class="seg" role="group" aria-label="Map view"><button id="mL" aria-pressed="true">Leader</button><button id="mR" aria-pressed="false" hidden>Share counted</button><button id="mW" aria-pressed="false">By ward</button></div>
     <div class="fig"><svg id="map" role="img" aria-label="Precinct map of Chicago"><text x="10" y="30" fill="currentColor">Loading precinct map…</text></svg><div id="tip"></div></div>
     <div class="legend" id="leg"></div>
-    <div class="callout"><b>How Chicago picks a mayor.</b> A candidate who wins more than 50% is elected. Otherwise the top two meet in a runoff on April 6.</div>
+    <div class="callout"><b>How Chicago picks a mayor.</b> A candidate who wins more than 50% is elected. Otherwise the top two meet in an April runoff.</div>
   </div>
 </div></section>
-<div class="ctl" id="ctl"><div class="wrap">
-  <button class="pri" id="play">Play</button>
-  <span id="clock">7:00 p.m.</span>
-  <input type="range" id="scrub" min="0" max="330" value="0" step="1" aria-label="Replay time">
-  <select id="speed" aria-label="Replay speed"><option value="3">Slow</option><option value="8" selected>Normal</option><option value="20">Fast</option></select>
-  <button id="reset">Restart</button>
-</div></div>
-<section class="band" id="wards"><div class="wrap below">
+<section class="band" id="wards" data-v="map"><div class="wrap below">
   <div>
     <h2>Every ward</h2>
-    <p class="sub">Leader in each of the 50 wards and how much of its vote is counted. Tap a row for its full count.</p>
+    <p class="sub" id="wsub">The top two in each of the 50 wards. Tap a row for its full count.</p>
     <div class="wt" id="wt"></div>
   </div>
   <aside>
@@ -237,16 +287,16 @@ footer.band{border-top:0;padding-top:0}
         <div id="spbox"><label for="sp">Precinct</label><select id="sp" style="width:100%"></select></div>
         <button id="go">Show</button>
       </div>
-      <div id="res"><p class="note">Choose a precinct, or tap one on the map, to follow its count.</p></div>
+      <div id="res"><p class="note">Choose a precinct, or tap one on the map, to see its count.</p></div>
     </div>
   </aside>
 </div></section>
 
-<section class="band" style="background:var(--panel);border-top:1px solid var(--line)"><div class="wrap">
+<section class="band" data-v="map" style="background:var(--panel);border-top:1px solid var(--line)"><div class="wrap">
   <h2 id="coalh">Coalitions</h2>
   <div class="seg" role="group" aria-label="Coalition breakdown" id="coaltabs"><button id="cR" aria-pressed="true">By race</button><button id="cI" aria-pressed="false">By income</button><button id="cX" aria-pressed="false">Race and income</button></div>
   <p class="chead" id="coalhead"></p>
-  <p class="sub" id="coalsub">How each group of voters split between the candidates, estimated as precincts report.</p>
+  <p class="sub" id="coalsub">How each group of voters split between the candidates.</p>
   <div id="coalrows"></div>
   <details><summary>How these estimates work</summary>
     <p class="note">Nobody's ballot records their race, so these are statistical estimates, not counts. Each precinct's results are paired with its 2020 Census voting-age population by race (table P4, matched block by block). A standard ecological-inference model then finds the group-by-group support rates that best explain the results across all counted precincts, allowing for different turnout in each group. Turnout comes from fully reported precincts. Precincts that are mostly one group anchor the estimate; mixed precincts carry more uncertainty, and the method assumes voters of a group vote alike across the city. Early in the night, when few precincts are in, the numbers can swing. "Other" is everyone else, mostly Asian American residents. Census counts include adults who are not citizens, which lowers estimated Hispanic and Asian American turnout.</p>
@@ -264,9 +314,10 @@ footer.band{border-top:0;padding-top:0}
   <a class="go" href="https://www.thenewchicagoan.com/">Read The New Chicagoan <span aria-hidden="true">→</span></a>
 </div></div>
 <div class="wrap">
-  <p class="note" id="about"></p>
-  <p class="note">Precinct results and boundaries for 2023: <a href="https://github.com/datamade/chicago-municipal-elections">DataMade's Chicago municipal elections archive</a>. Live results: <a href="https://chicagoelections.gov">Chicago Board of Election Commissioners</a> (unofficial until proclaimed). Address lookup: <a href="https://nominatim.openstreetmap.org">OpenStreetMap Nominatim</a>. Candidates without a freely licensed photo are shown with the Chicago municipal device. <span id="credits"></span></p>
-  <details><summary>Load a results snapshot (JSON)</summary>
+  <p class="note" id="about" data-v="night map"></p>
+  <p class="note">Precinct results and boundaries for 2023: <a href="https://github.com/datamade/chicago-municipal-elections">DataMade's Chicago municipal elections archive</a>. Live results: <a href="https://chicagoelections.gov">Chicago Board of Election Commissioners</a> (unofficial until proclaimed). Address lookup: <a href="https://nominatim.openstreetmap.org">OpenStreetMap Nominatim</a>. </p>
+  <details><summary>Photo credits</summary><p class="note" id="credits"></p></details>
+  <details id="tool" hidden><summary>Load a results snapshot (JSON)</summary>
     <p class="note">Paste a snapshot in the same format as the live feed (results.json) to check how the page shows it.</p>
 <pre>{"status":"live","updated":"2027-02-23T20:15:00-06:00","expected":600000,
  "precincts_total":1291,"precincts_reporting":412,
@@ -285,7 +336,8 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const getJSON=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()};
 
-let liveColored=false,CANDS=[],P=[],T=0,timer=null,mode='L',sel=null,live=null,ROSTER={},PHOTOS={},colorOf={},view=null,BASE23=new Map(),WARDS=[],WS=new Map(),selW=null,stampAt=null;
+const CLOSE=Date.parse('2027-02-23T19:00:00-06:00'); // polls close
+let switched=false,liveColored=false,CANDS=[],P=[],T=0,timer=null,mode='L',sel=null,live=null,ROSTER={},PHOTOS={},colorOf={},view=null,BASE23=new Map(),WARDS=[],WS=new Map(),selW=null,stampAt=null;
 
 /* ---------- geometry ---------- */
 function decode(rings){return rings.map(poly=>poly.map(f=>{const o=[];let x=0,y=0;for(let i=0;i<f.length;i+=2){x+=f[i];y+=f[i+1];o.push([x/1e5,y/1e5])}return o}))}
@@ -303,6 +355,7 @@ function inRing(pt,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){con
 const contains=(p,pt)=>p.geo.some(poly=>inRing(pt,poly[0])&&!poly.slice(1).some(h=>inRing(pt,h)));
 
 /* ---------- avatars ---------- */
+const linked=id=>{const c=live&&(ROSTER['2027']||[]).find(c=>c.id===id);return c&&c.site?`<a class="al" href="${esc(c.site)}" target="_blank" rel="noopener" aria-label="${esc(c.name)}'s campaign site">${avatar(id)}</a>`:avatar(id)};
 function avatar(id,cls=''){const ph=PHOTOS[id];const c=colorOf[id]||'var(--oth)';
   return`<span class="av ${cls}" style="--c:${c}">${ph?`<img src="${esc(ph.file)}" alt="" loading="lazy" onerror="this.outerHTML='<svg><use href=&quot;#dev&quot;/></svg>'">`:'<svg aria-hidden="true"><use href="#dev"/></svg>'}</span>`}
 
@@ -338,24 +391,22 @@ function render(){
   if(live&&!liveColored&&sum>0){setColors(tot);liveColored=true;legend()} // colors stay with each candidate after the first count
   const exp=live?live.expected:P.reduce((a,x)=>a+x.fin,0),pct=exp?Math.min(1,sum/exp):0;
   {const fp=(pct*100).toFixed(1)+'%';$('ftr').style.left=fp;$('fty').style.left=fp;$('ft').setAttribute('aria-label',`Chicago flag filled to ${(pct*100).toFixed(0)}% of the expected vote counted`)}
-  $('pctv').textContent=(pct*100).toFixed(pct>0&&pct<.1?1:0)+'%';
-  $('bc').textContent=fmt(sum);$('pr').textContent=fmt(done);$('pt').textContent=fmt(live&&live.total?live.total:P.length);
+  $('pctv').textContent=sum>exp?'more than 100%':'about '+(pct*100).toFixed(pct>0&&pct<.1?1:0)+'%';
+  $('bc').textContent=$('fin').textContent=fmt(sum);$('ex').textContent=fmt(exp);$('pr').textContent=fmt(done);$('pt').textContent=$('prt').textContent=fmt(live&&live.total?live.total:P.length);
   const order=CANDS.map((c,i)=>({c,v:tot[i]})).sort((a,b)=>b.v-a.v),max=Math.max(1,order[0]?.v||1);
   const maj=sum&&order[0].v/sum>.5,shown=showAll?order:order.slice(0,5),last=n=>n.split(' ').slice(-1)[0];
   $('rows').innerHTML=shown.map((o,k)=>{const sh=sum?o.v/sum*100:0;
-    return(k===2&&sum&&!maj?`<tr class="cut"><td colspan="4"><b>Runoff line</b> · ${esc(last(order[1].c.name))} leads ${esc(last(order[2].c.name))} by ${fmt(order[1].v-order[2].v)} for the second spot</td></tr>`:'')+
-    `<tr class="${k?'':'first'}"><td><div class="cand">${avatar(o.c.id)}<div>${esc(o.c.name)}${sum&&k<2&&!maj?'<br><span class="badge">Runoff position</span>':sum&&k===0&&maj?'<br><span class="badge">Majority</span>':''}<span class="pb"><i style="width:${sh.toFixed(1)}%;background:${colorOf[o.c.id]}"></i></span></div></div></td><td class="barc"><div class="bar"><div style="width:${sh.toFixed(1)}%;background:${colorOf[o.c.id]}"></div></div></td><td class="n vt">${fmt(o.v)}</td><td class="n pc">${sum?sh.toFixed(1)+'%':'–'}<small>${fmt(o.v)}</small></td></tr>`}).join('');
+    return(k===2&&sum&&!maj?`<tr class="cut"><td colspan="4"><b>Runoff line</b> · ${esc(last(order[1].c.name))} ${live?'leads':'beat'} ${esc(last(order[2].c.name))} by ${fmt(order[1].v-order[2].v)} for the second spot</td></tr>`:'')+
+    `<tr class="${k?'':'first'}"><td><div class="cand">${linked(o.c.id)}<div>${esc(o.c.name)}${sum&&k<2&&!maj?`<br><span class="badge">${live?'Runoff position':'Advanced to runoff'}</span>`:sum&&k===0&&maj?'<br><span class="badge">Majority</span>':''}<span class="pb"><i style="width:${sh.toFixed(1)}%;background:${colorOf[o.c.id]}"></i></span></div></div></td><td class="barc"><div class="bar"><div style="width:${sh.toFixed(1)}%;background:${colorOf[o.c.id]}"></div></div></td><td class="n vt">${fmt(o.v)}</td><td class="n pc">${sum?sh.toFixed(1)+'%':'–'}<small>${fmt(o.v)}</small></td></tr>`}).join('');
   $('more').hidden=order.length<=5;$('more').textContent=showAll?'Show top 5 only':`Show all ${order.length} candidates`;
-  if(sum&&order.length>2){const a=order[0],b=order[1],c=order[2],sa=a.v/sum;
-    $('kick').textContent=pct>=.999?'All expected votes counted':sa>.5?'Too early to call · Majority so far':sa<.45?'Too early to call · Headed for an April 6 runoff':'Too early to call';
+  if(sum&&!live){const[a,b,c]=order;$('kick').textContent='Feb. 28, 2023 · First-round results';$('lead').textContent=`${a.c.name} and ${b.c.name} advanced to a runoff`;
+    $('leadsub').textContent=`No one won more than 50%, so the top two met again on April 4, 2023, when Johnson won. In the first round, ${last(b.c.name)} finished ${fmt(b.v-c.v)} votes ahead of ${last(c.c.name)} for the second spot.`}
+  else if(sum&&order.length>2){const a=order[0],b=order[1],c=order[2],sa=a.v/sum;
+    const ro='April 6';$('kick').textContent=(live.total&&live.reporting>=live.total?'All precincts counted':sa>.5?'Too early to call · Majority so far':sa<.45?'Too early to call · Headed for an '+ro+' runoff':'Too early to call');
     $('lead').textContent=sa>.5?`${a.c.name} has a majority so far`:`${a.c.name} leads; ${last(b.c.name)} holds the second runoff spot`;
-    $('leadsub').textContent=sa>.5?`${last(a.c.name)} has ${(sa*100).toFixed(0)}% with an estimated ${(pct*100).toFixed(0)}% of the vote counted. Staying above 50% avoids an April 6 runoff.`
-      :`${sa<.45?'No one is near the 50% needed to win outright, so the top two go to an April 6 runoff.':'No one has the 50% needed to win outright yet; without it, the top two go to an April 6 runoff.'} ${last(a.c.name)} has ${(sa*100).toFixed(0)}% with an estimated ${(pct*100).toFixed(0)}% of the vote counted; the closer fight is for second, where ${last(b.c.name)} leads ${last(c.c.name)} by ${fmt(b.v-c.v)} votes.`}
-  else{$('kick').textContent='Polls close at 7 p.m.';$('lead').textContent='Waiting for first results';$('leadsub').textContent='Votes for mayor, all candidates. A majority avoids an April 6 runoff.'}
-  if(!live){$('clock').textContent=clockOf(T);$('scrub').value=T;
-    $('upd').textContent=T>=318?'Includes late mail ballots counted after election night':T?`Replaying ${$('clock').textContent}`:'Polls close 7:00 p.m.';
-    // replay: the last moment any precinct's count changed (first early votes at 7:15, each precinct's report, late mail ballots)
-    let lc=T>=318?318:T>=15?15:null;if(T<318)P.forEach(x=>{if(x.t<=T&&x.t>lc)lc=x.t});setStamp(lc==null?null:clockOf(lc),null)}
+    $('leadsub').textContent=sa>.5?`${last(a.c.name)} has ${(sa*100).toFixed(0)}% with an estimated ${(pct*100).toFixed(0)}% of the vote counted. Staying above 50% avoids an ${ro} runoff.`
+      :`${sa<.45?`No one is near the 50% needed to win outright, so the top two go to an ${ro} runoff.`:`No one has the 50% needed to win outright yet; without it, the top two go to an ${ro} runoff.`} ${last(a.c.name)} has ${(sa*100).toFixed(0)}% with an estimated ${(pct*100).toFixed(0)}% of the vote counted; the closer fight is for second, where ${last(b.c.name)} leads ${last(c.c.name)} by ${fmt(b.v-c.v)} votes.`}
+  else{$('kick').textContent=Date.now()<CLOSE?'Polls close at 7 p.m.':'Polls are closed';$('lead').textContent='Waiting for first results';$('leadsub').textContent='Votes for mayor, all candidates. A majority avoids an April 6 runoff.'}
   paint();showSel();coalTick();
 }
 
@@ -388,29 +439,29 @@ function paint(){for(const el of $('map').querySelectorAll('path')){
 function wardTable(){const box=$('wt');
   const rows=[...WS.values()].sort((a,b)=>a.w-b.w);
   if(!rows.some(a=>a.c)){box.innerHTML=`<p class="note" style="padding:0 12px">${live&&!P.some(x=>x.live)?'Ward results appear once the Board posts precinct-level counts.':'No votes counted yet.'}</p>`;return}
-  box.innerHTML=`<table><thead><tr><th>Ward</th><th>Leading</th><th>Second</th><th class="n">Votes</th><th class="n">Precincts in</th></tr></thead><tbody>`+rows.map(a=>{
+  box.innerHTML=`<table><thead><tr><th>Ward</th><th>${live?'Leading':'First'}</th><th class="dk">Second</th><th class="n">Votes</th><th class="n dk">${live?'Precincts in':'Precincts'}</th></tr></thead><tbody>`+rows.map(a=>{
     const o=CANDS.map((c,i)=>({c,v:a.v[i]})).sort((p,q)=>q.v-p.v),t=a.c||1;
-    return`<tr data-w="${a.w}"${selW===a.w?' class="sel"':''}><td><b>${a.w}</b></td>${a.c?`<td><span class="ld">${avatar(o[0].c.id)}${esc(o[0].c.name)} <b>${(o[0].v/t*100).toFixed(0)}%</b></span></td><td>${esc(o[1]?o[1].c.name:'')} ${o[1]?(o[1].v/t*100).toFixed(0)+'%':''}</td>`:'<td colspan="2" class="note">No votes yet</td>'}<td class="n">${fmt(a.c)}</td><td class="n">${a.done} of ${a.n}</td></tr>`}).join('')+'</tbody></table>'}
+    return`<tr data-w="${a.w}"${selW===a.w?' class="sel"':''}><td><b>${a.w}</b></td>${a.c?`<td><span class="ld">${avatar(o[0].c.id)}${esc(o[0].c.name)} <b>${(o[0].v/t*100).toFixed(0)}%</b></span><span class="ph">2nd: ${esc(o[1]?o[1].c.name:'')} ${o[1]?(o[1].v/t*100).toFixed(0)+'%':''}</span></td><td class="dk">${esc(o[1]?o[1].c.name:'')} ${o[1]?(o[1].v/t*100).toFixed(0)+'%':''}</td>`:'<td colspan="2" class="note">No votes yet</td>'}<td class="n">${fmt(a.c)}<span class="ph">${live?a.done+' of '+a.n+' in':a.n+' precincts'}</span></td><td class="n dk">${live?a.done+' of ':''}${a.n}</td></tr>`}).join('')+'</tbody></table>'}
 $('wt').addEventListener('click',e=>{const tr=e.target.closest('tr[data-w]');if(tr)pickW(+tr.dataset.w)});
 function pickW(w){selW=w;sel=null;$('sw').value=w;fillP();paint();showSel()}
 function legend(){const top=Object.entries(colorOf).filter(([,c])=>c!=='var(--oth)').map(([id])=>CANDS.find(c=>c.id===id));
-  if(mode==='W'){$('leg').innerHTML=top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span>Color shows the ward leader; paler wards have less of their vote counted.</span>`;return}
+  if(mode==='W'){$('leg').innerHTML=top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span>Color shows the ward leader</span>`;return}
   $('leg').innerHTML=mode==='R'?`<span>No votes yet</span><span class="ramp"></span><span>All votes counted</span>`:
-  top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span><span><i class="sw" style="background:var(--empty)"></i>No votes yet</span><span>Deeper color, wider lead</span>`}
+  top.map(c=>`<span><i class="sw" style="background:${colorOf[c.id]}"></i>${esc(c.name)}</span>`).join('')+`<span><i class="sw" style="background:var(--oth)"></i>Other candidate</span>${live?'<span><i class="sw" style="background:var(--empty)"></i>No votes yet</span>':''}<span>Deeper color, wider lead</span>`}
 const tip=$('tip');
 $('map').addEventListener('pointermove',e=>{const el=e.target.closest('path');if(!el){tip.style.display='none';return}
   if(el.dataset.w){const w=WARDS[+el.dataset.w].w,a=WS.get(w)||{c:0,v:[],done:0,n:0},fb=$('map').parentElement.getBoundingClientRect(),bi=lead(a);
-    tip.innerHTML=`<b>Ward ${esc(w)}</b><br>${fmt(a.c)} votes counted<br>${a.done} of ${a.n} precincts fully reported${a.c?`<br>Leading: ${esc(CANDS[bi].name)}, ${(a.v[bi]/a.c*100).toFixed(1)}%`:''}`;
+    tip.innerHTML=`<b>Ward ${esc(w)}</b><br>${fmt(a.c)} votes counted<br>${live?a.done+' of '+a.n+' precincts fully reported':a.n+' precincts'}${a.c?`<br>${live?'Leading':'First'}: ${esc(CANDS[bi].name)}, ${(a.v[bi]/a.c*100).toFixed(1)}%`:''}`;
     tip.style.display='block';tip.style.left=Math.max(0,Math.min(e.clientX-fb.left+12,fb.width-240))+'px';tip.style.top=(e.clientY-fb.top+14)+'px';return}
   const x=P[+el.dataset.i],s=x.now||{c:0,v:[]},fb=$('map').parentElement.getBoundingClientRect();let bi=0;s.v.forEach((v,i)=>{if(v>s.v[bi])bi=i});
-  tip.innerHTML=`<b>Ward ${esc(x.w)}, precinct ${esc(x.p)}</b><br>${fmt(s.c)} votes counted${s.done?' · fully reported':''}${s.c?`<br>Leading: ${esc(CANDS[bi].name)}`:''}`;
+  tip.innerHTML=`<b>Ward ${esc(x.w)}, precinct ${esc(x.p)}</b><br>${fmt(s.c)} votes counted${live&&s.done?' · fully reported':''}${s.c?`<br>${live?'Leading':'First'}: ${esc(CANDS[bi].name)}`:''}`;
   tip.style.display='block';tip.style.left=Math.max(0,Math.min(e.clientX-fb.left+12,fb.width-240))+'px';tip.style.top=(e.clientY-fb.top+14)+'px'});
 $('map').addEventListener('pointerleave',()=>tip.style.display='none');
 $('map').addEventListener('click',e=>{const el=e.target.closest('path');if(!el)return;if(el.dataset.w)pickW(WARDS[+el.dataset.w].w);else pick(P[+el.dataset.i])});
 function setMode(m){const redraw=(m==='W')!==(mode==='W');mode=m;for(const k of'RLW')$('m'+k).setAttribute('aria-pressed',m===k);
-  $('maph').textContent=m==='R'?'How much is counted':"Who's leading where";$('mapsub').textContent=m==='W'?'All 50 wards, shaded by their leader. Tap one for its count.':m==='R'?`All ${fmt(P.length)} precincts, darker as more of their vote is counted.`:`All ${fmt(P.length)} precincts, shaded by their leader; deeper color means a wider lead. Tap one for its count.`;
+  $('maph').textContent=m==='R'?'How much is counted':live?"Who's leading where":'Who led where';$('mapsub').textContent=m==='W'?'All 50 wards, shaded by their leader. Tap one for its count.':m==='R'?`All ${fmt(P.length)} precincts, darker as more of their vote is counted.`:`All ${fmt(P.length)} precincts, shaded by their leader; deeper color means a wider lead. Tap one for its count.`;
   const W=m==='W';$('findh').textContent=W?'Find your ward':'Find your precinct';$('spbox').hidden=W;$('amsg').textContent='';
-  if(W&&sel){selW=sel.w;sel=null}else if(!W&&selW!=null&&!sel){selW=null;$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to follow its count.</p>'}
+  if(W&&sel){selW=sel.w;sel=null}else if(!W&&selW!=null&&!sel){selW=null;$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to see its count.</p>'}
   if(W&&selW==null)$('res').innerHTML='<p class="note">Choose a ward, or tap one on the map, to see its count.</p>';
   legend();if(redraw)drawMap();else paint();showSel()}
 $('mR').onclick=()=>setMode('R');$('mL').onclick=()=>setMode('L');$('mW').onclick=()=>setMode('W');
@@ -422,11 +473,11 @@ $('sw').onchange=fillP;
 $('go').onclick=()=>mode==='W'?pickW(+$('sw').value):pick(P.find(x=>x.w===+$('sw').value&&x.p===+$('sp').value));
 function pick(x){if(!x)return;sel=x;selW=null;$('sw').value=x.w;fillP();$('sp').value=x.p;try{localStorage.setItem('chi-sel',x.w+'-'+x.p)}catch(e){}paint();showSel()}
 function showSel(){if(selW!=null&&!sel){const a=WS.get(selW);if(!a)return;const tot=a.c||1,ord=CANDS.map((c,i)=>({c,v:a.v[i]||0})).sort((p,q)=>q.v-p.v);
-    $('res').innerHTML=`<p class="sub" style="margin:0">Ward ${esc(selW)} · ${a.done} of ${a.n} precincts fully reported</p><div class="big">${fmt(a.c)} <span style="font-size:18px;color:var(--mute)">votes counted</span></div>`+
+    $('res').innerHTML=`<p class="sub" style="margin:0">Ward ${esc(selW)} · ${live?a.done+' of '+a.n+' precincts fully reported':a.n+' precincts'}</p><div class="big">${fmt(a.c)} <span style="font-size:18px;color:var(--mute)">votes counted</span></div>`+
      ord.slice(0,5).map(o=>`<div class="row">${avatar(o.c.id)}<div class="nm">${esc(o.c.name)}</div><div class="bar"><div style="width:${(o.v/tot*100).toFixed(1)}%;background:${colorOf[o.c.id]}"></div></div><div class="v">${a.c?(o.v/tot*100).toFixed(1)+'%':'–'}<small>${fmt(o.v)}</small></div></div>`).join('');return}
   if(!sel)return;const s=sel.now||share(sel),tot=s.v.reduce((a,b)=>a+b,0)||1;
   const ord=CANDS.map((c,i)=>({c,v:s.v[i]||0})).sort((a,b)=>b.v-a.v);
-  $('res').innerHTML=`<p class="sub" style="margin:0">Ward ${esc(sel.w)}, precinct ${esc(sel.p)} · ${s.done?'fully reported':'still counting'}</p><div class="big">${fmt(s.c)} <span style="font-size:18px;color:var(--mute)">votes counted</span></div>`+
+  $('res').innerHTML=`<p class="sub" style="margin:0">Ward ${esc(sel.w)}, precinct ${esc(sel.p)}${live?(s.done?' · fully reported':' · still counting'):''}</p><div class="big">${fmt(s.c)} <span style="font-size:18px;color:var(--mute)">votes counted</span></div>`+
    ord.slice(0,5).map(o=>`<div class="row">${avatar(o.c.id)}<div class="nm">${esc(o.c.name)}</div><div class="bar"><div style="width:${(o.v/tot*100).toFixed(1)}%;background:${colorOf[o.c.id]}"></div></div><div class="v">${fmt(o.v)}</div></div>`).join('')}
 $('af').addEventListener('submit',async e=>{e.preventDefault();const q=$('addr').value.trim();if(!q)return;$('amsg').textContent='Looking up…';
   try{const j=await getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox=-87.94,42.03,-87.52,41.64&q='+encodeURIComponent(q+', Chicago, IL'));
@@ -442,11 +493,12 @@ function applyLive(j){if(!Array.isArray(j.candidates))throw new Error('missing c
   (j.precincts||[]).forEach(([w,p,rep,v])=>{const x=byKey.get(+w+'-'+(+p));if(x){const vv=(v||[]).map(n=>+n||0);x.live={c:vv.reduce((a,b)=>a+b,0),v:vv,done:!!rep}}});
   const cw=j.candidates.map(c=>+c.votes||0),cwSum=cw.reduce((a,b)=>a+b,0);
   live={expected:+j.expected||cwSum||1,citywide:cw,reporting:+j.precincts_reporting||0,total:+j.precincts_total||P.length};
-  stop();$('ctl').hidden=true;$('mode').textContent=j.status==='test'?'Test feed':'Live';$('mode').classList.add('live');
+  $('mode').textContent=j.status==='test'?'Test feed':'Live';$('mode').classList.add('live');
   const at=j.updated?new Date(j.updated):new Date();$('upd').textContent='Refreshes about every minute';
   setStamp(chiTime(at)+' CT',isNaN(at)?Date.now():+at);
-  $('about').textContent='Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The share counted compares ballots counted with the expected turnout.';
-  legend();render()}
+  $('about').textContent='Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The expected vote is an estimate: about 565,000, based on the 564,495 votes cast for mayor in 2023.';
+  legend();render();showLive()}
+$('tool').hidden=location.hash!=='#snapshot';
 $('load').onclick=()=>{try{applyLive(JSON.parse($('snap').value));$('smsg').textContent='Snapshot loaded.'}catch(e){$('smsg').textContent='Could not read that JSON: '+e.message}};
 async function poll(){try{const j=await getJSON('results.json?t='+Date.now());if(j.status==='live'||j.status==='test')applyLive(j)}catch(e){}setTimeout(poll,30000)}
 
@@ -496,18 +548,31 @@ function renderCoalition(){const D=DIMS[dim],k=coalition(D);if(!k)return;
     const f=w.faint?' faint':'',gap=dim==='raceinc'&&r&&r%2===0?'<div class="gap"></div>':'';
     return gap+`<div class="lab${f}">${esc(w.label)}<small>${pc(w.size)} of all votes${w.faint?' · least certain':''}</small></div><div class="eb${f}" role="img" aria-label="${esc(w.label)}: ${order.map(i=>esc(CANDS[i].name)+' '+pc(w.sup[i])).join(', ')}, others ${pc(o)}">`+
       segs.filter(x=>x.v>.004).map(x=>`<div class="${x.i<0?'o':''}${x.v<.1?' t':''}" style="flex:0 0 ${(x.v*100).toFixed(1)}%${x.i<0?'':';background:'+(colorOf[CANDS[x.i].id]||'var(--oth)')}" title="${x.i<0?'Others':esc(CANDS[x.i].name)}: ${pc(x.v)}">${x.v>=.13?`<span>${x.i<0?'':'<em>'+esc(nm(x.i))+'</em>'}${pc(x.v)}</span>`:x.v>=.06?pc(x.v):''}</div>`).join('')+`</div>`}).join('')+`</div>`;
-  const n=`Based on ${fmt(k.n)} precincts with votes counted.`;
+  const n=`Based on ${fmt(k.n)} precincts.`;
   $('coalsub').textContent=dim==='race'?`Estimated turnout: white ${Math.round(k.T[0]*100)}%, Black ${Math.round(k.T[1]*100)}%, Hispanic ${Math.round(k.T[2]*100)}% of adults. ${n}`:
     dim==='income'?`Household income of voters, in four bands. ${n}`:`Lower-income areas are precincts whose median household income is under ${D.cut}. ${n}`}
 function coalTick(){const now=Date.now();if(now-coalT>1500){coalT=now;renderCoalition()}else{clearTimeout(coalTick.t);coalTick.t=setTimeout(()=>{coalT=Date.now();renderCoalition()},1500)}}
 function setDim(d){dim=d;$('cR').setAttribute('aria-pressed',d==='race');$('cI').setAttribute('aria-pressed',d==='income');$('cX').setAttribute('aria-pressed',d==='raceinc');coalT=0;renderCoalition()}
 $('cR').onclick=()=>setDim('race');$('cI').onclick=()=>setDim('income');$('cX').onclick=()=>setDim('raceinc');
 
-/* ---------- replay controls ---------- */
-function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
-$('play').onclick=()=>{if(timer)return stop();if(T>=330)T=0;$('play').textContent='Pause';timer=setInterval(()=>{T=Math.min(330,T+ +$('speed').value/4);if(T>=330)stop();render()},250)};
-$('scrub').oninput=e=>{T=+e.target.value;render()};
-$('reset').onclick=()=>{stop();T=0;render()};
+/* ---------- until the first votes ---------- */
+$('ft0').innerHTML=[20,40,60,80].map(x=>`<span class="s" style="left:${x}%"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${star(12,12,11.5,5)}" fill="currentColor"/></svg></span>`).join('')+`<span class="rest" style="left:0"></span><span class="yy" style="left:0">${YDEV}</span>`;
+function countdown(){const m=Math.max(0,Math.ceil((CLOSE-Date.now())/6e4)),d=Math.floor(m/1440);$('cdd').textContent=d;$('cdh').textContent=Math.floor(m%1440/60);$('cdm').textContent=m%60;
+  const shut=Date.now()>=CLOSE;$('cd').hidden=shut;if(shut){$('preh').textContent='Polls are closed';$('pred').textContent='Waiting for the first results, expected about 7:15 p.m. They will appear here by themselves.'}
+  if(document.body.dataset.view==='pre')$('mode').textContent=shut?'Polls closed':d?`${d} day${d>1?'s':''} to go`:'Today'}
+setInterval(countdown,10000);
+function fillPre(){const key=c=>c.name.split(' ').slice(-1)[0];
+  $('fl').innerHTML=[...ROSTER['2027']].sort((a,b)=>key(a).localeCompare(key(b))).map(c=>`<li><a href="${esc(c.site)}" target="_blank" rel="noopener" title="${esc(c.name)}'s campaign site">${avatar(c.id)}<span>${esc(c.name)}</span></a></li>`).join('');
+  $('mini').setAttribute('viewBox',`0 0 ${view.W} ${view.H.toFixed(0)}`);
+  $('mini').innerHTML=P.map(x=>{let b=0;x.v.forEach((v,i)=>{if(v>x.v[b])b=i});return`<path d="${x.d}" fill="${x.fin?colorOf[CANDS[b].id]:'var(--empty)'}"/>`}).join('')}
+function setView(v){const b=document.body,was=b.dataset.view;b.dataset.view=v;b.classList.toggle('lv',!!live);$('rp').hidden=!!live;$('mR').hidden=!live;
+  if(!live)$('mode').textContent='2023 results';countdown();if(was!==v&&was!=='load')scrollTo(0,0)}
+// live numbers: citywide only until the Board posts precinct results, then the map
+function showLive(){setMode(mode);$('wsub').textContent='The top two in each of the 50 wards, and how many precincts are in. Tap a row for its full count.';setView(P.some(x=>x.live&&x.live.c)?'map':'night')}
+function route(){if(!live)setView(location.hash==='#results-2023'?'map':'pre')}
+$('goreplay').onclick=()=>{location.hash='results-2023'};$('back').onclick=()=>{location.hash='countdown'};
+addEventListener('hashchange',()=>{if(/^#(results-2023|countdown)$/.test(location.hash))route()});
+if(Date.now()<CLOSE)route();
 
 /* ---------- start ---------- */
 (async()=>{
@@ -523,24 +588,22 @@ $('reset').onclick=()=>{stop();T=0;render()};
       DIMS.raceinc.data[y]=new Map([...R].map(([k,a])=>{const h=I.get(k),hi=h&&med(h)>=cut;return[k,hi?[0,0,0,0,...a]:[...a,0,0,0,0]]}))}
     for(const D of Object.values(DIMS))if(D.data['2023']){const rows=P.map(x=>({a:D.data['2023'].get(x.w+'-'+x.p),n:x.fin})).filter(r=>r.a);D.T0=turnoutFit(rows)}
     if(!DIMS.income.groups.length)$('coaltabs').hidden=true;
-    $('credits').textContent=Object.values(PHOTOS).length?'Photos: '+Object.values(PHOTOS).map(p=>`${p.name}, ${p.artist} (${p.license})`).join('; ')+', via Wikimedia Commons.':'';
-    $('about').textContent='Replay mode: every precinct\'s votes are the real Feb 28, 2023 first-round results. The order and timing in which precincts report is simulated, since the Board does not publish that history.';
+    $('credits').textContent=Object.values(PHOTOS).length?Object.values(PHOTOS).map(p=>`${p.name}, ${p.artist}${p.license?` (${p.license})`:''}`).join('; ')+'.':'';
+    $('about').textContent='Final first-round results from Feb. 28, 2023, in all 1,291 precincts.';
     try{const g=await getJSON('data/wards-2023.json');WARDS=g.wards.map(([w,rings])=>({w,geo:decode(rings)}))}catch(e){WARDS=[];$('mW').hidden=true}
     project(P,WARDS);drawMap();fillSelects();legend();
     try{const s=(localStorage.getItem('chi-sel')||'').split('-');if(s.length===2)pick(P.find(x=>x.w===+s[0]&&x.p===+s[1]))}catch(e){}
-    T=150;render();legend();
-    if(location.hash!=='#replay')watch(d);
-  }catch(e){$('upd').textContent='Could not load data files.'}
+    T=330;render();legend();fillPre();await watch();if(!switched)route();
+  }catch(e){console.error(e);if(!live)setView('pre')}
 })();
-let switched=false;
-async function watch(d){ // switch from replay to the live feed as soon as it has data
+async function watch(){ // switch to the live feed as soon as it has votes
   let j=null;try{j=await getJSON('results.json?t='+Date.now())}catch(e){}
-  if(!(j&&(j.status==='live'||j.status==='test'))){setTimeout(()=>watch(d),60000);return}
+  if(!(j&&(j.status==='live'||j.status==='test')&&(j.candidates||[]).some(c=>+c.votes>0))){setTimeout(watch,Date.now()<CLOSE?60000:30000);return}
   if(!switched){switched=true;
     try{const g=await getJSON('data/precincts-2025.json');P=g.precincts.map(([w,p,rings])=>({w,p,geo:decode(rings)}))}catch(e){P=P.map(({w,p,geo})=>({w,p,geo}))}
     const scale=566973/[...BASE23.values()].reduce((a,b)=>a+b,0);P.forEach(x=>{x.v=[];x.fin=0;x.base=(BASE23.get(x.w+'-'+x.p)||0)*scale});
-    try{const g=await getJSON('data/wards-2025.json');WARDS=g.wards.map(([w,rings])=>({w,geo:decode(rings)}))}catch(e){WARDS=[];if(mode==='W')setMode('R');$('mW').hidden=true}
-    project(P,WARDS);sel=null;selW=null;drawMap();fillSelects();$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to follow its count.</p>'}
+    try{const g=await getJSON('data/wards-2025.json');WARDS=g.wards.map(([w,rings])=>({w,geo:decode(rings)}))}catch(e){WARDS=[];if(mode==='W')setMode('L');$('mW').hidden=true}
+    project(P,WARDS);sel=null;selW=null;drawMap();fillSelects();$('res').innerHTML='<p class="note">Choose a precinct, or tap one on the map, to see its count.</p>'}
   applyLive(j);setTimeout(poll,30000);
 }
 }

@@ -2,7 +2,8 @@
 
 Only freely licensed Commons files are used (public domain, CC0, CC BY, CC BY-SA),
 and each one's author and license are saved for the credit line on the page.
-Candidates without such a photo keep the Chicago municipal device.
+Photos picked by hand (an empty "license" in candidates.json) are left alone.
+Candidates without any photo keep the Chicago municipal device.
 Usage: python scripts/fetch_photos.py     (standard library only)
 """
 import json
@@ -54,6 +55,9 @@ def main():
     photos = data.get("photos", {})
     people = {c["id"]: c for year in ("2023", "2027") for c in data.get(year, [])}
     for cid, c in people.items():
+        if photos.get(cid, {}).get("license") == "":
+            print("%s: photo picked by hand, left alone" % cid)
+            continue
         got = None
         for title in c.get("wiki", []):
             name, desc = lead_image(title)

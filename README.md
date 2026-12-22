@@ -3,8 +3,11 @@
 A results dashboard for the Feb 23, 2027 Chicago mayoral election (runoff Apr 6, 2027 if no one wins a majority).
 
 - **Site:** everything in `docs/` is published by GitHub Pages.
-- **Before election night** the page replays the Feb 28, 2023 first round: real precinct results, simulated reporting order.
-- **On election night** the *Election night results* workflow reads the Chicago Board of Election Commissioners' results file every minute and writes `docs/results.json`; the page switches to live mode by itself.
+- **Before election night** the page counts down to 7 p.m. on Feb 23, lists the candidates, and links to the final Feb 28, 2023 first-round results.
+- **At 7 p.m.** it says the polls are closed and waits for results.
+- **On election night** the *Election night results* workflow starts on a schedule (first run 5:17 p.m. Chicago time on Feb 23, then through the evening of Feb 24; you can also start it by hand). It reads the Chicago Board of Election Commissioners' results file every minute and writes `docs/results.json`. Open pages switch to the citywide count by themselves once there are votes.
+- **When precinct results arrive** in the same file, the map, wards and coalitions appear.
+- GitHub turns scheduled workflows off after 60 days without a commit, so check on Feb 22 that the workflow is still enabled in the Actions tab.
 
 | File | What it does |
 |---|---|

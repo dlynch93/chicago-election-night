@@ -1,9 +1,18 @@
 name: Election night results
 
-# Start by hand (Actions tab > "Election night results" > Run workflow) at about 6:45 p.m.
+# Starts by itself on Feb 23, 2027 and keeps going through the evening of Feb 24
+# (GitHub limits one run to 6 hours, so later runs take over; times below are UTC).
+# You can also start it by hand: Actions tab > "Election night results" > Run workflow.
 # It checks for new results every minute and publishes docs/results.json,
 # then stops by itself after the number of hours you choose (at most 5.8).
 on:
+  schedule:
+    - cron: "17 23 23 2 *" # Feb 23, 5:17 p.m. Chicago time
+    - cron: "47 0 24 2 *"  # Feb 23, 6:47 p.m.
+    - cron: "17 6 24 2 *"  # Feb 24, 12:17 a.m.
+    - cron: "47 11 24 2 *" # Feb 24, 5:47 a.m.
+    - cron: "17 17 24 2 *" # Feb 24, 11:17 a.m.
+    - cron: "47 22 24 2 *" # Feb 24, 4:47 p.m.
   workflow_dispatch:
     inputs:
       mode:
@@ -26,7 +35,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  gate: # the schedule repeats every year; only 2027 counts
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.year.outputs.go }}
+    steps:
+      - id: year
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$(date -u +%Y)" = 2027 ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
   results:
+    needs: gate
+    if: needs.gate.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -36,9 +55,9 @@ jobs:
           python-version: "3.12"
       - name: Fetch and publish every minute
         env:
-          MODE: ${{ inputs.mode }}
-          HOURS: ${{ inputs.hours }}
-          SPEED: ${{ inputs.speed }}
+          MODE: ${{ inputs.mode || 'live' }}
+          HOURS: ${{ inputs.hours || '5.8' }}
+          SPEED: ${{ inputs.speed || '6' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,7 +79,7 @@ jobs:
       - name: Mark the feed as finished
         if: always()
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'live' }}
         run: |
           python - <<'PY'
           import json, os, pathlib

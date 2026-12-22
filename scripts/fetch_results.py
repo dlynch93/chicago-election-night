@@ -3,6 +3,7 @@
 Sources are listed in config.json under "sources", per mode, in order of
 preference. Each has a "type" handled by an adapter in scripts/adapters/:
 
+  board_ap     the Board's media page chicagoelections.gov/ap (TXT, PDF or HTML; citywide)
   board_pdf    the Board's election-night Summary Report PDF (citywide totals)
   board_site   chicagoelections.gov/elections/results/<id> (every precinct, one request)
   summary_txt  the Board's old fixed-width AP file
@@ -152,7 +153,7 @@ def build(cfg, sources, roster, status, old, log):
 
     res = {
         "status": status,
-        "source": city_src.get("url") or city_src.get("type") if city_src else "",
+        "source": (city.get("url") or city_src.get("url") or city_src.get("type")) if city_src else "",
         "contest": city["contest"],
         "precincts_total": city["precincts_total"] or (prec or {}).get("precincts_total") or 0,
         "precincts_reporting": city["precincts_reporting"] if city["precincts_reporting"] is not None else (prec or {}).get("precincts_reporting") or 0,

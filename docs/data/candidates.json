@@ -1,5 +1,5 @@
 {
-  "note": "Photos are filled in by scripts/fetch_photos.py from Wikipedia/Wikimedia Commons (free licenses only). Anyone without one gets the Chicago municipal device. 'ballot' is the ballot position, set after the Board's ballot lottery; fill it in so election-night results can be matched even when the Board's file leaves names out.",
+  "note": "Photos are filled in by scripts/fetch_photos.py from Wikipedia/Wikimedia Commons (free licenses only). Photos with an empty 'license' were picked by hand (campaign sites, official portraits) and the script leaves them alone. 'site' is the campaign site the photo links to. Anyone without a photo gets the Chicago municipal device. 'ballot' is the ballot position, set after the Board's ballot lottery; fill it in so election-night results can be matched even when the Board's file leaves names out.",
   "2023": [
     {
       "id": "vallas",
@@ -72,7 +72,8 @@
       "wiki": [
         "Brandon Johnson"
       ],
-      "ballot": null
+      "ballot": null,
+      "site": "https://www.brandonforchicago.com/"
     },
     {
       "id": "giannoulias",
@@ -80,7 +81,8 @@
       "wiki": [
         "Alexi Giannoulias"
       ],
-      "ballot": null
+      "ballot": null,
+      "site": "https://alexiforchi.com/"
     },
     {
       "id": "mendoza",
@@ -88,7 +90,8 @@
       "wiki": [
         "Susana Mendoza"
       ],
-      "ballot": null
+      "ballot": null,
+      "site": "https://susanamendoza.com/"
     },
     {
       "id": "quigley",
@@ -96,7 +99,8 @@
       "wiki": [
         "Mike Quigley"
       ],
-      "ballot": null
+      "ballot": null,
+      "site": "https://www.quigleyforchicago.com/"
     },
     {
       "id": "pappas",
@@ -104,7 +108,8 @@
       "wiki": [
         "Maria Pappas"
       ],
-      "ballot": null
+      "ballot": null,
+      "site": "https://www.pappasformayor.com/"
     },
     {
       "id": "wilson",
@@ -112,7 +117,8 @@
       "wiki": [
         "Willie Wilson (businessman)"
       ],
-      "ballot": null
+      "ballot": null,
+      "site": "https://williewilson2027.com/"
     },
     {
       "id": "cardenas",
@@ -121,49 +127,57 @@
         "George Cardenas (politician)",
         "George Cardenas"
       ],
-      "ballot": null
+      "ballot": null,
+      "site": "https://cardenas4chicago.com/"
     },
     {
       "id": "kelly",
       "name": "John Kelly",
       "wiki": [],
-      "ballot": null
+      "ballot": null,
+      "site": "https://johnkellyforchi.com/"
     },
     {
       "id": "brewer",
       "name": "Matt Brewer",
       "wiki": [],
-      "ballot": null
+      "ballot": null,
+      "site": "https://www.mattbrewer.com/"
     },
     {
       "id": "holberg",
       "name": "Joe Holberg",
       "wiki": [],
-      "ballot": null
+      "ballot": null,
+      "site": "https://joeforchicago.com/"
     },
     {
       "id": "nee",
       "name": "Lisa Nee",
       "wiki": [],
-      "ballot": null
+      "ballot": null,
+      "site": "https://lisaneeforchicago.com/"
     },
     {
       "id": "quinlan",
       "name": "Bill Quinlan",
       "wiki": [],
-      "ballot": null
+      "ballot": null,
+      "site": "https://www.quinlanforchicago.com/"
     },
     {
       "id": "ma",
       "name": "Zoe Ma",
       "wiki": [],
-      "ballot": null
+      "ballot": null,
+      "site": "https://zoemaformayor.com/"
     },
     {
       "id": "carter-walters",
       "name": "Danielle Carter-Walters",
       "wiki": [],
-      "ballot": null
+      "ballot": null,
+      "site": "https://www.dannicformayor.com/"
     }
   ],
   "photos": {
@@ -177,9 +191,9 @@
     "johnson": {
       "file": "img/johnson.jpg",
       "name": "Brandon Johnson",
-      "artist": "Fotografía oficial de la Presidencia de Colombia",
-      "license": "Public domain",
-      "source": "https://commons.wikimedia.org/wiki/File:Brandon_Johnson_2024.jpg"
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://www.brandonforchicago.com/"
     },
     "lightfoot": {
       "file": "img/lightfoot.jpg",
@@ -198,9 +212,9 @@
     "wilson": {
       "file": "img/wilson.jpg",
       "name": "Willie Wilson",
-      "artist": "TDKR Chicago 101",
-      "license": "CC0",
-      "source": "https://commons.wikimedia.org/wiki/File:Willie_Wilson_2026_(cropped).jpg"
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://williewilson2027.com/"
     },
     "buckner": {
       "file": "img/buckner.jpg",
@@ -217,11 +231,11 @@
       "source": "https://commons.wikimedia.org/wiki/File:Sophia_King_speaking_with_voters_after_Chicago_mayoral_election_forum_at_UIC_on_Feb._8,_2023.jpg"
     },
     "giannoulias": {
-      "file": "img/giannoulias.png",
+      "file": "img/giannoulias.jpg",
       "name": "Alexi Giannoulias",
-      "artist": "United States Senate Committee on the Judiciary",
-      "license": "Public domain",
-      "source": "https://commons.wikimedia.org/wiki/File:Alexi_Giannoulias_at_Senate_Judiciary_Committee_hearing_2023.png"
+      "artist": "Office of the Illinois Secretary of State, via NASS",
+      "license": "",
+      "source": "https://www.nass.org/membership"
     },
     "mendoza": {
       "file": "img/mendoza.jpg",
@@ -240,16 +254,16 @@
     "pappas": {
       "file": "img/pappas.jpg",
       "name": "Maria Pappas",
-      "artist": "TDKR Chicago 101",
-      "license": "CC0",
-      "source": "https://commons.wikimedia.org/wiki/File:Maria_Pappas_October_2026_(cropped).jpg"
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://www.pappasformayor.com/"
     },
     "cardenas": {
       "file": "img/cardenas.jpg",
       "name": "George Cardenas",
-      "artist": "Parkridge87",
-      "license": "CC BY 4.0",
-      "source": "https://commons.wikimedia.org/wiki/File:Cook_County_Board_of_Review_Commissioner_George_Cardenas_(cropped).jpg"
+      "artist": "via WTTW voter guide",
+      "license": "",
+      "source": "https://news.wttw.com/elections/voters-guide/2026-primary/george-a-cardenas"
     },
     "green": {
       "file": "img/green.jpg",
@@ -264,6 +278,55 @@
       "artist": "CAN TV",
       "license": "CC BY 3.0",
       "source": "https://commons.wikimedia.org/wiki/File:Roderick_Sawyer_(1)_(cropped).png"
+    },
+    "kelly": {
+      "file": "img/kelly.jpg",
+      "name": "John Kelly",
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://johnkellyforchi.com/"
+    },
+    "brewer": {
+      "file": "img/brewer.jpg",
+      "name": "Matt Brewer",
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://www.mattbrewer.com/"
+    },
+    "holberg": {
+      "file": "img/holberg.jpg",
+      "name": "Joe Holberg",
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://joeforchicago.com/"
+    },
+    "nee": {
+      "file": "img/nee.jpg",
+      "name": "Lisa Nee",
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://lisaneeforchicago.com/"
+    },
+    "quinlan": {
+      "file": "img/quinlan.jpg",
+      "name": "Bill Quinlan",
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://www.quinlanforchicago.com/"
+    },
+    "ma": {
+      "file": "img/ma.jpg",
+      "name": "Zoe Ma",
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://zoemaformayor.com/"
+    },
+    "carter-walters": {
+      "file": "img/carter-walters.jpg",
+      "name": "Danielle Carter-Walters",
+      "artist": "campaign photo",
+      "license": "",
+      "source": "https://www.dannicformayor.com/"
     }
   }
 }

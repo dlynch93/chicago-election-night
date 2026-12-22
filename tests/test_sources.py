@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures"
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from adapters import board_pdf, board_site, feed  # noqa: E402
+from adapters import board_ap, board_pdf, board_site, feed  # noqa: E402
 from adapters.common import pick_contest  # noqa: E402
 
 
@@ -86,6 +86,33 @@ class Feed(unittest.TestCase):
                                             "fields": {"ward": "ward", "precinct": "precinct", "precincts_reporting": "reporting"}})
         self.assertEqual([(c["name"], c["votes"]) for c in s["candidates"]], [("Johnson", 7), ("Vallas", 3)])
         self.assertEqual(s["precincts_reporting"], 3)
+
+
+def fixed_width(code, num, precincts, votes, done, contest, name):
+    line = "%04d%03d%04d%07d%04d" % (code, num, precincts, votes, done)
+    return (line + " " * 10).ljust(32) + contest.ljust(56) + name.ljust(38)
+
+
+class BoardAp(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        Path(self.d, "summary.pdf").write_bytes((FIX / "summary-report-2026-11-03.pdf").read_bytes())
+        Path(self.d, "index.html").write_text('<html><a href="summary.pdf">PDF</a> <a href="results.txt">TXT</a> <a href="/">home</a></html>')
+
+    def test_txt_first(self):
+        Path(self.d, "results.txt").write_text("\n".join([
+            fixed_width(10, 1, 1291, 81234, 412, "Mayor", "BRANDON JOHNSON"),
+            fixed_width(10, 2, 1291, 79012, 412, "Mayor", "ALEXI GIANNOULIAS")]) + "\n")
+        s = board_ap.fetch({"url": str(Path(self.d, "index.html"))}, {"contest_match": "MAYOR"})
+        self.assertTrue(s["url"].endswith("results.txt"))
+        self.assertEqual([(c["name"], c["votes"]) for c in s["candidates"]], [("BRANDON JOHNSON", 81234), ("ALEXI GIANNOULIAS", 79012)])
+        self.assertEqual(s["precincts_reporting"], 412)
+
+    def test_falls_back_to_pdf(self):
+        Path(self.d, "results.txt").write_text("not the fixed-width layout\n")
+        s = board_ap.fetch({"url": str(Path(self.d, "index.html"))}, {"contest_match": "Senator, U.S."})
+        self.assertTrue(s["url"].endswith("summary.pdf"))
+        self.assertEqual(s["candidates"][1]["votes"], 675842)
 
 
 class Pipeline(unittest.TestCase):

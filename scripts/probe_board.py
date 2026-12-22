@@ -10,6 +10,8 @@ from pathlib import Path
 
 R = "https://results.chicagoelections.gov/results/"
 URLS = [
+    "https://chicagoelections.gov/ap",
+    "https://chicagoelections.gov/ap/",
     "https://chicagoelections.gov/ap/summary.txt",
     "https://chicagoelections.gov/results/ap/summary.txt",
     "https://results.chicagoelections.gov/",

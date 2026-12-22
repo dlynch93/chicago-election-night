@@ -204,7 +204,7 @@ body[data-view=night] .desk{grid-template-columns:minmax(0,1fr)}
  body[data-view=night] .status{margin-top:22px}body[data-view=night] .ft{height:64px}body[data-view=night] .ft .yy{width:74px;height:74px}body[data-view=night] .ft .s{width:28px;height:28px}
  body[data-view=night] .res .barc{width:52%}body[data-view=night] .res .bar{height:22px}body[data-view=night] .res .av{width:52px;height:52px}body[data-view=night] .res .cand{font-size:18px}body[data-view=night] .res .pc{font-size:22px}body[data-view=night] .res tr.first .pc{font-size:28px}}
 .notes2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin-top:26px}.notes2 .callout{margin:0}.notes2 .callout.b{border-color:var(--blue)}
-.fx{display:flex;justify-content:space-between;gap:12px;margin:12px 26px 0 0;font-size:13px;color:var(--mute)}.fx span:last-child{text-align:right}
+.fx{display:flex;justify-content:space-between;gap:12px;margin:12px 26px 0 0;font-size:13px;color:var(--mute)}
 .field a{color:inherit;text-decoration:none;display:block}.field a:hover span:last-child{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}.field a:hover .av{border-color:var(--red)}
 @media(max-width:640px){.field a{display:flex;align-items:center;gap:10px;min-height:52px}}
 .wt .ph{display:none}.al{flex:none;border-radius:50%}
@@ -236,7 +236,7 @@ body[data-view=night] .desk{grid-template-columns:minmax(0,1fr)}
     <p class="dek" id="pred" style="margin-bottom:0">until polls close at 7 p.m. Live results start here soon after.</p>
   </div><div id="plan"><h3>How election night will go</h3>
     <ol class="plan"><li><b>7 p.m.</b><span>Polls close across the city.</span></li><li><b>About 7:15 p.m.</b><span>First citywide totals, then updates through the night.</span></li><li><b>Later</b><span>Precinct results fill in the map, the wards and the coalitions. The Board releases them after election night.</span></li><li><b>April 6</b><span>Runoff between the top two, unless someone wins more than 50%.</span></li></ol></div></div>
-  <div class="wait"><div class="ft" id="ft0" role="img" aria-label="Empty Chicago flag, waiting for the first votes"></div><p>The flag fills from left to right as votes are counted. A full flag is about 565,000 votes, based on the 564,495 cast for mayor in 2023.</p></div>
+  <div class="wait"><div class="ft" id="ft0" role="img" aria-label="Empty Chicago flag, waiting for the first votes"></div><p>The flag fills from left to right as votes are counted.</p></div>
 </div></section>
 <section class="band" id="field" data-v="pre" style="border-top:1px solid var(--line)"><div class="wrap">
   <h2>The candidates</h2><p class="sub">In alphabetical order, as of Dec. 22. Tap a candidate to visit their campaign site. Some still face petition challenges, so the final ballot could change.</p>
@@ -255,7 +255,7 @@ body[data-view=night] .desk{grid-template-columns:minmax(0,1fr)}
       <div class="lab"><span data-l="1"><b id="bc">0</b> votes counted, <b id="pctv">about 0%</b> of the expected vote</span><span data-l="0"><b id="fin"></b> votes for mayor, from all <b id="pt">0</b> precincts</span>
         <span class="stamp" id="stamp" role="status" data-l="1"><i class="dot" aria-hidden="true"></i><span>Last updated <b id="lu">–</b> <span class="ago" id="ago"></span></span></span></div>
       <div class="ft" id="ft" role="img" aria-label="Chicago flag filled to the share of votes counted"></div>
-      <div class="fx" data-l="1"><span><b id="pr">0</b> of <b id="prt">0</b> precincts fully in</span><span>Full flag: about <b id="ex"></b> votes, based on 2023 turnout</span></div>
+      <div class="fx" data-l="1"><span><b id="pr">0</b> of <b id="prt">0</b> precincts fully in</span></div>
     </div>
     <table class="res"><thead><tr><th>Candidate</th><th class="barc"><span class="sr">Share</span></th><th class="n vt">Votes</th><th class="n">Pct.</th></tr></thead><tbody id="rows"></tbody></table>
     <button class="more" id="more" hidden></button>
@@ -392,7 +392,7 @@ function render(){
   const exp=live?live.expected:P.reduce((a,x)=>a+x.fin,0),pct=exp?Math.min(1,sum/exp):0;
   {const fp=(pct*100).toFixed(1)+'%';$('ftr').style.left=fp;$('fty').style.left=fp;$('ft').setAttribute('aria-label',`Chicago flag filled to ${(pct*100).toFixed(0)}% of the expected vote counted`)}
   $('pctv').textContent=sum>exp?'more than 100%':'about '+(pct*100).toFixed(pct>0&&pct<.1?1:0)+'%';
-  $('bc').textContent=$('fin').textContent=fmt(sum);$('ex').textContent=fmt(exp);$('pr').textContent=fmt(done);$('pt').textContent=$('prt').textContent=fmt(live&&live.total?live.total:P.length);
+  $('bc').textContent=$('fin').textContent=fmt(sum);$('pr').textContent=fmt(done);$('pt').textContent=$('prt').textContent=fmt(live&&live.total?live.total:P.length);
   const order=CANDS.map((c,i)=>({c,v:tot[i]})).sort((a,b)=>b.v-a.v),max=Math.max(1,order[0]?.v||1);
   const maj=sum&&order[0].v/sum>.5,shown=showAll?order:order.slice(0,5),last=n=>n.split(' ').slice(-1)[0];
   $('rows').innerHTML=shown.map((o,k)=>{const sh=sum?o.v/sum*100:0;
@@ -496,7 +496,7 @@ function applyLive(j){if(!Array.isArray(j.candidates))throw new Error('missing c
   $('mode').textContent=j.status==='test'?'Test feed':'Live';$('mode').classList.add('live');
   const at=j.updated?new Date(j.updated):new Date();$('upd').textContent='Refreshes about every minute';
   setStamp(chiTime(at)+' CT',isNaN(at)?Date.now():+at);
-  $('about').textContent='Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The expected vote is an estimate: about 565,000, based on the 564,495 votes cast for mayor in 2023.';
+  $('about').textContent='Unofficial results from the Chicago Board of Election Commissioners, refreshed about every minute. The expected vote is an estimate based on 2023 turnout.';
   legend();render();showLive()}
 $('tool').hidden=location.hash!=='#snapshot';
 $('load').onclick=()=>{try{applyLive(JSON.parse($('snap').value));$('smsg').textContent='Snapshot loaded.'}catch(e){$('smsg').textContent='Could not read that JSON: '+e.message}};
